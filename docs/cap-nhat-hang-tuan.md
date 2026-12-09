@@ -22,4 +22,4 @@ Tác vụ chạy theo lịch đọc file này và làm theo. Mục tiêu: số l
 4. **Publish**: `get_artifact` lấy version hiện tại, rồi `publish_files` với `index.html` = `web/index.html`, label `Cập nhật tuần dd/mm`. Nếu phiên không có công cụ artifact (`mcp__claude-artifacts__*`), vẫn làm tiếp bước 5–6 rồi ghi rõ trong báo cáo: "Trang chưa publish, mở một phiên mới và nói: publish web/index.html của repo duduaduaz lên artifact".
 5. **Google Sheet** (cùng file, không tạo file mới): ghi lại tab `Thị trường nhạc AI` nếu `MKT` đổi; thêm các bài trend mới vào tab `tracks` theo đúng cột đang có.
 6. **Commit** lên nhánh `main` với message `Cập nhật tuần dd/mm/yyyy` và push.
-7. **Báo cáo** ngắn bằng tiếng Việt: bài trend mới / rời bảng, số liệu thị trường thay đổi, số credit vidIQ còn lại, link trang.
+7. **Báo cáo** ngắn bằng tiếng Việt: bài trend mới / rời bảng, số liệu thị trường thay đổi, số credit vidIQ còn lại, link trang claude.ai và link công khai https://nguyenminhtri3425.github.io/duduaduaz/ (GitHub Pages tự cập nhật sau khi push).
