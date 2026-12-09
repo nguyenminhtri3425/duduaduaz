@@ -1,0 +1,52 @@
+{
+  "_note": "DuDuaDuaz v2. Tham số pháp lý & trọng số. Cần luật sư SHTT xác nhận trước khi vận hành. Cập nhật 12/2026.",
+  "composition_term_years_after_death": 50,
+  "recording_term_years_after_publication": 50,
+  "unknown_author_term_years": 75,
+  "term_ends_on": "dec_31",
+  "folk_without_known_author_is_public": true,
+  "weights": { "detect_base": 0.7, "detect_amp": 0.3, "uncertainty_max_penalty": 15 },
+  "levels": { "low": 19, "medium": 44, "high": 69 },
+  "license_score": { "evidenced": 5, "self_declared": 15 },
+  "public_or_owned_score": 3,
+  "rights_scores": {
+    "PUBLIC": 0, "OWNED": 0, "NONE": 0, "OWNED_OR_OPEN": 0,
+    "LICENSED_OPEN": 10, "AUTHORIZED": 10,
+    "AI_LICENSED_USE": 35,
+    "LICENSED_OPEN_NEEDS_SHARE_ALIKE": 40,
+    "UNKNOWN": 60,
+    "PROTECTED_indie": 70,
+    "LICENSED_OPEN_MISUSE": 80, "AI_TERMS_VIOLATION": 80,
+    "PROTECTED_cmo_or_regional_big": 85, "AI_THIRD_PARTY_RISK": 85,
+    "UNAUTHORIZED": 90,
+    "PROTECTED_major": 95
+  },
+  "usage_scores": {
+    "reupload_original": 100, "commercial_release": 95, "foreign_with_vn_lyrics": 95,
+    "remix_sample": 90, "advertising": 90, "business_background": 85,
+    "background_in_video": 75, "cover": 70, "live_performance": 65,
+    "commentary_excerpt": 40, "education_noncommercial": 20, "personal_listening": 0
+  },
+  "commentary_long_excerpt_seconds": 30,
+  "commentary_long_excerpt_bonus": 20,
+  "monetized_bonus": 10,
+  "commercial_bonus": 5,
+  "detect_scores": {
+    "content_id_and_auto": 100, "big_label_and_auto": 90, "release_via_label_or_distributor": 80,
+    "offline_with_cmo": 70, "content_id_unknown": 60, "indie_no_content_id": 35, "personal_listening": 0
+  },
+  "overrides": {
+    "obvious_infringement": { "min_usage": 95, "min_rights": 70, "floor": 90 },
+    "unauthorized_derivative_commercial": 90,
+    "ai_terms_violation_commercial": 75,
+    "destination_litigating_ai_tool": 85,
+    "ownership_warranty_prompt_only": 75,
+    "low_confidence": { "below": 0.3, "floor": 45 },
+    "personal_listening_max": 10
+  },
+  "split": {
+    "no_auto_detection_factor": 0.6,
+    "non_commercial_legal_factor": 0.7,
+    "legal_heavy_usages": ["business_background", "commercial_release", "advertising", "foreign_with_vn_lyrics"]
+  }
+}

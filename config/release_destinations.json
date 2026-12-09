@@ -1,0 +1,6 @@
+{
+  "_note": "Hồ sơ hãng / nhà phân phối / nền tảng. Dữ liệu mẫu, cần thay bằng hồ sơ thật và ghi checked_on.",
+  "label_a": { "name": "Hãng A (ví dụ, đang kiện công cụ X)", "type": "label", "ai_policy": "no_ai", "in_litigation_with_ai_tools": ["tool_x"], "partnered_ai_tools": [], "requires_ownership_warranty": true, "requires_ai_disclosure": true, "checked_on": "2026-12-09" },
+  "label_c": { "name": "Hãng C (ví dụ, đối tác công cụ X)", "type": "label", "ai_policy": "licensed_ai_tools_only", "in_litigation_with_ai_tools": [], "partnered_ai_tools": ["tool_x"], "requires_ownership_warranty": true, "requires_ai_disclosure": true, "checked_on": "2026-12-09" },
+  "distributor_d": { "name": "Nhà phân phối D (ví dụ)", "type": "distributor", "ai_policy": "ai_assisted_human_author_only", "in_litigation_with_ai_tools": [], "partnered_ai_tools": [], "requires_ownership_warranty": true, "requires_ai_disclosure": true, "checked_on": "2026-12-09" }
+}

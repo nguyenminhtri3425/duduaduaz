@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DuDuaDuaz · Soát bản quyền nhạc</title>
+<meta name="claude:search" content="DuDuaDuaz: công cụ ước tính rủi ro bản quyền âm nhạc theo luật Việt Nam, chấm 4 lớp quyền (sáng tác, phái sinh, bản ghi, biểu diễn) và nhạc tạo bằng AI, tách rủi ro nền tảng và rủi ro pháp lý. Giao diện kính mờ: các thẻ trình phát nhạc trôi lơ lửng trên nền trời hoàng hôn, băng chuyền bìa nhạc thịnh hành TikTok, ô nhập kiểu chat. Kèm 19 ca kiểm thử và các file cấu hình chỉnh được. Music copyright risk checker.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mơ màng nhưng rõ ràng; như một màn hình nghe nhạc tương lai, lời lẽ thẳng thắn về rủi ro.
+   IDEA: các trình phát nhạc kính mờ trôi lơ lửng quanh bạn, mỗi trình phát là một bài và thanh tiến trình chính là điểm rủi ro.
+   PICTURE: trời hoàng hôn tím-đào trên mặt hồ phản chiếu, đồi tối ở chân trời, 6 thẻ kính nghiêng 3D quanh ô nhập.
+   COLOUR and TYPE: tím đêm #1c1840, oải hương #6d5fb0, đào #f4b48c, kính trắng 14%; nút gradient hồng→cam; Be Vietnam Pro 800/500.
+   LAYOUT: hero toàn màn hình với ô nhập ở giữa; băng chuyền bìa nhạc + thanh điều khiển kính; kết quả; kiểm thử; cấu hình. */
+:root{color-scheme:dark;--bg:#16132f;--ink:#f6f3ff;--mute:#c9c2e6;--dim:#958dbb;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--edge:rgba(255,255,255,.28);
+--g:#3fd08a;--y:#f5c842;--o:#ff9a3d;--r:#ff4d6a;--cta:linear-gradient(90deg,#ff3d8b,#ff7a45)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #ffb38a;outline-offset:2px}
+.gl{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 18px 50px rgba(10,6,40,.35)}
+nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:30;width:min(1180px,calc(100% - 24px));display:flex;align-items:center;gap:24px;padding:8px 8px 8px 20px;border-radius:999px}
+.logo{font-weight:800;font-size:22px;text-decoration:none;white-space:nowrap;letter-spacing:-.01em}
+.logo i{font-style:normal;background:var(--cta);-webkit-background-clip:text;background-clip:text;color:transparent}
+.links{display:flex;gap:20px}.links a.cur{color:#ffb38a}.links a{text-decoration:none;font-weight:500;color:#e8e3ff}
+.nav-r{margin-left:auto;display:flex;gap:8px}
+.pill{border:1px solid var(--edge);background:transparent;border-radius:999px;padding:0 18px;height:44px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;text-decoration:none}
+.pill.w{background:#fff;color:#1c1840;border-color:#fff}
+/* hero scene */
+.hero{position:relative;min-height:max(760px,100vh);overflow:hidden;isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:110px max(5vw,16px) 70px;perspective:1400px}
+.sky{position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,#2b2766 0%,#5d58a8 30%,#a98fc4 48%,#f2b48e 58%,#f7c9a2 61%,#3a3470 61.2%,#2a2559 75%,#16132f 100%)}
+.sun{position:absolute;left:50%;top:44%;width:520px;height:520px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,214,170,.9) 0,rgba(255,170,140,.35) 25%,transparent 60%);z-index:-2;filter:blur(6px)}
+.hills{position:absolute;left:0;right:0;top:calc(61% - 70px);height:72px;z-index:-2;width:100%}
+.water{position:absolute;left:0;right:0;top:61%;bottom:0;z-index:-2;background:repeating-linear-gradient(180deg,rgba(255,200,170,.12) 0 2px,transparent 2px 9px);mask-image:linear-gradient(180deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%)}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.center{position:relative;z-index:2;text-align:center;max-width:920px;margin:0 auto;width:100%}
+h1{font-size:clamp(36px,6vw,72px);line-height:1.1;letter-spacing:-.035em;font-weight:800;margin:0 auto;max-width:14ch;text-wrap:balance;text-shadow:0 4px 30px rgba(30,20,80,.45)}
+.typed{display:inline-block;min-height:1.05em;background:linear-gradient(90deg,#ff4f9a,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.caret{display:inline-block;width:3px;height:.85em;background:#fff;margin-left:4px;vertical-align:-.06em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{max-width:540px;margin:16px auto 28px;color:#f1ecff;font-size:18px;text-shadow:0 2px 16px rgba(30,20,80,.5)}
+/* floating players */
+.fp{position:absolute;z-index:1;width:250px;border-radius:22px;padding:12px;cursor:pointer;text-align:left;transform-style:preserve-3d;animation:float 7s ease-in-out infinite;transition:box-shadow .2s}
+.fp:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 24px 60px rgba(255,170,140,.35)}
+.fp .top{display:flex;gap:10px;align-items:center}
+.art{flex:none;width:52px;height:52px;border-radius:12px;position:relative;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.45),transparent 45%)}
+.fp b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fp small{display:block;color:#ece6ff;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin:12px 0 4px;overflow:hidden}.bar i{display:block;height:100%;border-radius:4px}
+.times{display:flex;justify-content:space-between;font-size:12px;color:#e6e0ff}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:4px}
+.ctrl svg{width:18px;height:18px}.ctrl .pp{width:30px;height:30px;border-radius:50%;background:#fff;color:#1c1840;display:grid;place-items:center}
+.ctrl .pp svg{width:14px;height:14px}
+@keyframes float{50%{translate:0 -12px}}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap;color:#1c1840}
+.b-green{background:var(--g)}.b-yellow{background:var(--y)}.b-orange{background:var(--o)}.b-red{background:var(--r);color:#fff}
+/* chat box */
+.box{position:relative;margin:0 auto;text-align:left;border-radius:26px;padding:16px 16px 12px;background:rgba(28,22,70,.45)}
+.box input#q{width:100%;background:transparent;border:0;outline:0;font-size:22px;padding:6px 10px 12px}
+.box input#q::placeholder{color:#c8bfe9}
+.ctx{font-size:14px;color:var(--mute);padding:0 10px 10px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);cursor:pointer;display:grid;place-items:center;font-size:22px}
+.chipb{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.12);border-radius:999px;padding:0 16px;height:44px;font-weight:600;cursor:pointer}
+.ib[aria-expanded=true],.chipb[aria-expanded=true]{background:rgba(255,255,255,.3)}
+.go{margin-left:auto;display:flex;align-items:center;gap:8px;border:0;background:var(--cta);border-radius:999px;padding:0 24px;height:48px;font-weight:700;font-size:18px;cursor:pointer;box-shadow:0 8px 26px rgba(255,61,139,.4)}
+.drawer{display:none;border-top:1px solid rgba(255,255,255,.18);margin-top:12px;padding-top:14px;max-height:56vh;overflow:auto}
+.drawer.open{display:block}
+.drawer h4{margin:14px 0 8px;font-size:14px;color:var(--mute);font-weight:600}.drawer h4:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid rgba(255,255,255,.25);background:transparent;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;min-height:40px}
+.chip.on{background:#fff;color:#1c1840;border-color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px 12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.c{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
+.f select,.f input{background:rgba(20,16,50,.6);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:9px 10px;font-size:16px;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:#ff6a8a}
+.hint{font-size:14px;color:var(--dim);margin:10px 0 0}
+/* sections */
+.band{padding:clamp(40px,5vw,80px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.2;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.lead{color:var(--mute);max-width:68ch;margin:0 0 32px;font-size:18px;line-height:1.6}
+/* coverflow */
+.flow{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px calc(50% - 110px);perspective:1100px;scrollbar-width:none}
+.flow::-webkit-scrollbar{display:none}
+.cv{flex:none;width:220px;scroll-snap-align:center;border-radius:22px;padding:10px 10px 14px;cursor:pointer;transition:transform .25s,opacity .25s;text-align:center}
+.cv .big{width:100%;aspect-ratio:1;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.cv .big::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.4),transparent 45%)}
+.cv .big .badge{position:absolute;left:10px;bottom:10px;z-index:1}
+.cv b{display:block;margin-top:10px;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv small{color:var(--mute);font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock{display:flex;align-items:center;gap:14px;border-radius:999px;padding:8px 10px;max-width:980px;margin:6px auto 0;flex-wrap:wrap}
+.dock .ib{border:0;background:transparent}
+.now{display:flex;align-items:center;gap:10px;flex:1 1 260px;background:rgba(20,16,50,.45);border-radius:999px;padding:6px 14px 6px 6px}
+.now .art{width:40px;height:40px;border-radius:50%}
+.now b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.now small{color:var(--mute);font-size:12px}
+.dock select{background:rgba(20,16,50,.5);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:0 14px;height:44px;font-size:16px;max-width:100%}
+.dock .go{margin-left:0;height:44px}
+.list{display:grid;gap:8px;margin-top:28px}
+.tr{display:grid;grid-template-columns:30px 44px minmax(0,1.6fr) minmax(0,1fr) 120px;gap:12px;align-items:center;border-radius:16px;padding:10px 14px;cursor:pointer}
+.tr .n{color:var(--dim);font-weight:700;text-align:right}.tr .art{width:44px;height:44px;border-radius:10px}
+.tr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr small,.tr .m{color:var(--mute);font-size:14px}.tr .m span{white-space:nowrap}
+.tag{font-size:12px;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--mute);font-weight:600;vertical-align:2px}
+.src{font-size:14px;color:var(--dim);margin-top:14px}
+/* result */
+#result{display:none}#result.show{display:block}
+.res{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);gap:22px;align-items:start}
+.pn{border-radius:22px;padding:18px 20px}
+.pn h3{margin:0 0 8px;font-size:18px;line-height:1.4}.pn p{margin:0;color:var(--mute);font-size:16px}
+.dial{text-align:center}.dial svg{width:200px;height:200px;max-width:100%}
+.lvl{font-size:22px;font-weight:800}
+.sc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.sc div{background:rgba(20,16,50,.45);border-radius:12px;padding:8px 4px;font-size:12px;color:var(--mute)}.sc b{display:block;font-size:22px;color:var(--ink)}
+.split{margin-top:14px;text-align:left;display:grid;gap:10px}
+.split .lab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}.split .lab b{color:var(--ink)}
+.split .bar{margin:4px 0 0;height:8px}
+.panels{display:grid;gap:14px}
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.st{font-weight:800;font-size:18px;color:var(--ink)!important;margin-bottom:4px!important}
+.pn ul{margin:6px 0 0;padding-left:20px}.pn li{margin:4px 0}
+.ov{border-color:rgba(255,77,106,.5)}
+.warn{border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px;display:none;background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.5)}
+.disc{font-size:14px;color:var(--mute);border-left:3px solid #ff7a45;padding:6px 12px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.12);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--g);font-weight:700}.bad{color:var(--r);font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.rules{display:grid;gap:0;padding:8px 20px}
+.rule{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);line-height:2.1}.rule:last-child{border-bottom:0}.rule.head{padding-top:18px;font-size:18px}
+.rule input.num{width:78px;margin:0 4px;background:rgba(20,16,50,.6);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 8px;font-size:16px;color:var(--ink);text-align:center;font-weight:700}
+.rule input.txt,.rule select{min-width:180px;max-width:100%;margin:0 4px;background:rgba(20,16,50,.6);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:5px 8px;font-size:16px;color:var(--ink)}
+.rule input[type=checkbox]{vertical-align:-4px;margin-right:6px}
+.det{display:grid;gap:14px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed rgba(255,255,255,.4);border-radius:16px;padding:26px 16px;cursor:pointer;text-align:center}
+.drop.on{background:rgba(255,255,255,.08)}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop small{color:var(--dim)}
+.dprob{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.dprob b{font-size:40px;font-weight:800;letter-spacing:-.02em}.dprob span{font-weight:700;font-size:18px}
+.dmeter{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.12);margin-top:6px}.dmeter i{display:block;height:100%;border-radius:5px;width:0}.dmeter s{position:absolute;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.7)}
+#dFp{width:100%;height:120px;margin-top:12px;background:rgba(20,16,50,.45);border-radius:12px}
+body.vm>header,body.vm>section:not(#market),body.vm>footer{display:none}
+body:not(.vm)>#market{display:none}
+body.vm>#market{padding-top:110px;min-height:100vh}
+.fbar{display:flex;flex-wrap:wrap;gap:12px}.fbar .f{min-width:180px}
+.h4{margin:0 0 8px;font-size:14px;color:var(--mute);font-weight:600}
+.fct td.n,.fct th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fct td{font-size:14px}
+.tg{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;border:1px solid rgba(255,255,255,.3);white-space:nowrap}
+.tg.ai{border-color:#ff8fb5;color:#ffc2d6}.tg.maybe{border-color:#f5c842;color:#f9dd85}
+.up{color:var(--g)}.down{color:var(--r)}.flat{color:var(--mute)}
+.fadd{margin-top:14px}.fadd summary{cursor:pointer;font-weight:700}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:8px}
+.ref{margin-top:14px;background:rgba(20,16,50,.35)}
+.del{background:none;border:0;color:var(--dim);cursor:pointer;font-size:16px;padding:0 4px}
+.ref2{margin-top:20px}.ref2>summary{cursor:pointer;font-weight:700;padding:12px 16px;border:1px solid var(--edge);border-radius:14px;background:var(--glass)}.ref2[open]>summary{margin-bottom:12px}
+/* dashboard */
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#ffb38a;margin:0 0 8px}
+.pn .sub{font-size:14px;color:var(--dim);margin:0 0 12px;line-height:1.5}
+.hb{display:grid;grid-template-columns:96px 1fr 52px;gap:10px;align-items:center;margin:8px 0;font-size:14px}.hb .bar{height:18px;background:rgba(255,255,255,.08);border-radius:4px}.hb .bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:#b7a8ff}.hb .num{text-align:right;font-variant-numeric:tabular-nums}
+.hb.hi .bar i{background:#ff8fb5}
+.cols{display:flex;align-items:flex-end;gap:10px;height:200px;border-bottom:1px solid rgba(255,255,255,.25);padding-top:22px;position:relative}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.cols .c i{display:block;width:100%;max-width:44px;background:#b7a8ff;border-radius:4px 4px 0 0}.cols .c.last i{background:#ff8fb5}
+.cols .c b{font-size:14px;margin-bottom:4px}.cols .c span{position:absolute;top:100%;margin-top:6px;font-size:12px;color:var(--mute);white-space:nowrap}
+.cols-wrap{padding-bottom:26px}
+.mt{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}.mt th{text-align:left;color:var(--mute);font-weight:600;font-size:14px;padding:8px;border-bottom:1px solid rgba(255,255,255,.2)}.mt td{padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+.mt td small{display:block;color:var(--dim);font-size:12px}
+.srcs{margin-top:16px;font-size:14px;color:var(--mute)}.srcs summary{cursor:pointer;font-weight:600}.srcs li{margin:4px 0}
+#mDo li{margin:6px 0;color:var(--mute)}#mDo b{color:var(--ink)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:18px;padding:14px 16px}.kpi small{display:block;color:var(--mute);font-size:14px}.kpi b{display:block;font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.kpi span{font-size:14px;color:var(--dim)}
+.dgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}}
+.sbar{display:grid;grid-template-columns:150px 1fr 34px;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.sbar .tr2{display:flex;gap:2px;height:22px}.sbar .tr2 i{display:block;height:100%;border-radius:4px;min-width:0}.sbar .lab2{color:var(--mute);line-height:1.25}.sbar .num{text-align:right;color:var(--mute)}
+.lg{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin:4px 0 6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.hm{width:100%;border-collapse:separate;border-spacing:2px;font-size:14px}.hm th{font-weight:600;color:var(--mute);text-align:left;padding:4px 6px}.hm th.c{text-align:center}
+.hm td{padding:0}.hm td.t{padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.hm .cell{display:block;text-align:center;border-radius:6px;padding:5px 0;font-weight:700;color:#1c1840;cursor:pointer}.hm .cell.b-red{color:#fff}
+.hm .cell:hover,.hm .cell:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.hist{list-style:none;margin:0;padding:0}.hist li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px}.hist li:first-child{border-top:0}.hist small{color:var(--dim)}
+.scroll-x{overflow-x:auto}
+@media(max-width:600px){.hm{font-size:12px}.hm td.t{max-width:96px;padding:4px 2px}.hm th{padding:4px 2px;font-size:12px}.sbar{grid-template-columns:110px 1fr 26px;font-size:14px}}
+footer{padding:30px max(5vw,16px) 50px;color:var(--dim);font-size:14px;text-align:center}
+@media(max-width:1100px){.fp.x{display:none}}
+@media(max-width:820px){.fp{display:none}.links{display:none}.res{grid-template-columns:1fr}.tr{grid-template-columns:44px minmax(0,1fr) 108px}.tr .n{display:none}.tr .m{grid-column:2/-1}}
+@media(max-width:600px){.go{margin-left:0;flex:1;justify-content:center}.nav-r .pill:not(.w){display:none}.hero{min-height:auto}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.fp,.caret{animation:none}html{scroll-behavior:auto}.cv{transition:none}}
+
+/* thang chữ: 12 / 14 / 16 / 18 / 22 / 28–40 / 36–72; dòng: chữ thường 1.6, chữ nhỏ 1.5, tiêu đề 1.1–1.4 */
+.hint,.pn .sub,.src,.srcs,.lg,.kpi span,.kpi small,.hist small,.mt td small,.cv small,.tr small,.tr .m,.now small,footer{line-height:1.5}
+.hm{font-size:13px}.hm th{font-size:12px}.mt td small,.fct td small{font-size:12px}.hist small{font-size:14px;color:var(--mute)}.hist li{padding:10px 0}
+.pn p{line-height:1.6}.eyebrow{font-size:12px;letter-spacing:.08em}
+.h4{line-height:1.4}.kpi b{margin:2px 0}
+@media(max-width:600px){.lead{font-size:16px}.hm{font-size:12px}.hm th{font-size:11px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<nav class="gl">
+  <a class="logo" href="#top">DuDua<i>Duaz</i></a>
+  <div class="links"><a href="#detect">Soi nhạc AI</a><a href="#dash">Dashboard</a><a href="#market">Thị trường nhạc AI</a><a href="#trend">Nhạc trend</a><a href="#tests">Kiểm thử</a><a href="#rules">Luật chấm</a></div>
+  <div class="nav-r"><button class="pill" type="button" id="navAdv">Nâng cao</button><a class="pill w" id="viewBtn" href="#market">Thị trường nhạc AI</a></div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="sky"></div><div class="sun"></div>
+  <svg class="hills" viewBox="0 0 1200 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 72V40C80 22 160 18 240 30S400 8 500 20 660 44 760 28 940 6 1040 22 1160 36 1200 30V72Z" fill="#2c285e"/><path d="M0 72V54C120 44 220 50 340 46S560 56 700 48 980 40 1200 50V72Z" fill="#221e4c"/></svg>
+  <div class="water"></div>
+  <div id="floaters"></div>
+  <div class="center">
+    <h1>Soát bản quyền bài hát trước khi <span class="typed" id="typed">đăng TikTok</span><span class="caret" aria-hidden="true"></span></h1>
+    <p class="sub">Chấm rủi ro theo luật Việt Nam cho 4 lớp quyền và cả nhạc tạo bằng AI. Tách riêng rủi ro bị claim trên nền tảng và rủi ro pháp lý.</p>
+    <form class="box gl" id="form" autocomplete="off">
+      <input id="q" aria-label="Tên bài hát hoặc nghệ sĩ" placeholder="Nhập tên bài hát hoặc nghệ sĩ…">
+      <div class="ctx" id="ctx"></div>
+      <div class="row">
+        <button type="button" class="ib" id="plus" aria-expanded="false" aria-controls="dUse" title="Cách sử dụng & giấy phép">+</button>
+        <button type="button" class="chipb" id="adv" aria-expanded="false" aria-controls="dAdv"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 2v12M8 2v12M13 2v12"/><circle cx="3" cy="10" r="1.6" fill="currentColor"/><circle cx="8" cy="5" r="1.6" fill="currentColor"/><circle cx="13" cy="9" r="1.6" fill="currentColor"/></svg>Nâng cao</button>
+        <button type="button" class="chipb" id="aiBtn" aria-pressed="false">✦ Nhạc AI</button>
+        <button type="submit" class="go"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 13V3l9-1.5v10"/><circle cx="4" cy="13" r="2"/><circle cx="13" cy="11.5" r="2"/></svg>Kiểm tra</button>
+      </div>
+
+      <div class="drawer" id="dUse">
+        <h4>Cách sử dụng</h4><div class="chips" id="usageChips"></div>
+        <h4>Nơi dùng</h4>
+        <div class="grid">
+          <label class="f">Nền tảng<select id="platform"></select></label>
+          <label class="f">Đích phát hành (hãng / nhà phân phối)<select id="dest"></select></label>
+          <label class="f">Lãnh thổ sử dụng<select id="terr"><option value="VN">Việt Nam</option><option value="INTL">Quốc tế</option></select></label>
+          <label class="f">Độ dài trích (giây)<input id="excerpt" type="number" min="0" value="0" inputmode="numeric"></label>
+          <label class="c"><input type="checkbox" id="monetized"> Bật kiếm tiền</label>
+          <label class="c"><input type="checkbox" id="commercial"> Mục đích thương mại</label>
+          <label class="c"><input type="checkbox" id="paid"> Có tài khoản streaming trả phí</label>
+        </div>
+        <h4>Giấy phép</h4>
+        <div class="grid">
+          <label class="c"><input type="checkbox" id="hasLic"> Đã có giấy phép</label>
+          <label class="f">Bằng chứng<select id="evid"><option value="self_declared">Chỉ tự khai</option><option value="document_uploaded">Đã có hợp đồng / văn bản</option><option value="verified">Đã xác minh</option></select></label>
+          <label class="c"><input type="checkbox" id="scope" checked> Phạm vi gồm cách dùng và nền tảng này</label>
+          <label class="f">Lãnh thổ giấy phép<select id="licTerr"><option value="VN">Việt Nam</option><option value="INTL">Quốc tế</option><option value="OTHER">Nước khác</option></select></label>
+          <label class="f">Hiệu lực đến<input id="validTo" type="date"></label>
+        </div>
+      </div>
+
+      <div class="drawer" id="dAdv">
+        <h4>Lớp sáng tác</h4>
+        <div class="grid">
+          <label class="f">Nguồn gốc<select id="origin"><option value="vn">Việt Nam</option><option value="foreign">Nước ngoài</option><option value="unknown">Không rõ</option></select></label>
+          <label class="f">Tác giả<select id="author"><option value="alive">Còn sống</option><option value="dead">Đã mất</option><option value="anon">Khuyết danh / không rõ</option><option value="nodata">Đã mất, không rõ năm</option></select></label>
+          <label class="f">Năm mất (người mất sau cùng)<input id="death" type="number" placeholder="vd. 1975" inputmode="numeric"></label>
+          <label class="f">Giấy phép sáng tác<select id="compLic"></select></label>
+          <label class="c"><input type="checkbox" id="cmo"> Do VCPMC / CMO quản lý</label>
+          <label class="c"><input type="checkbox" id="folk"> Dân ca / truyền thống</label>
+        </div>
+        <h4>Lớp phái sinh</h4>
+        <div class="grid">
+          <label class="f">Bản phái sinh<select id="deriv"><option value="">Không có</option><option value="arrangement">Bản phối mới</option><option value="translation">Lời dịch</option><option value="vn_lyrics_for_foreign">Lời Việt cho nhạc ngoại</option><option value="adaptation">Bản chuyển thể</option></select></label>
+          <label class="f">Chủ lớp sáng tác cho phép?<select id="derivAuth"><option value="unknown">Không rõ</option><option value="yes">Có</option><option value="no">Không</option></select></label>
+        </div>
+        <h4>Lớp bản ghi</h4>
+        <div class="grid">
+          <label class="f">Hãng / nhà sản xuất<input id="label" placeholder="vd. tên hãng"></label>
+          <label class="f">Hạng hãng<select id="tier"><option value="major">Major quốc tế</option><option value="regional_big">Hãng lớn khu vực / VN</option><option value="indie">Indie</option><option value="self">Tự thu âm</option><option value="unknown">Không rõ</option></select></label>
+          <label class="f">Năm phát hành<input id="pubYear" type="number" placeholder="vd. 2019" inputmode="numeric"></label>
+          <label class="f">Giấy phép bản ghi<select id="recLic"></select></label>
+          <label class="f">Đăng ký Content ID<select id="cid"><option value="unknown">Không rõ</option><option value="yes">Có</option><option value="no">Không</option></select></label>
+          <label class="f">Độ tin cậy dữ liệu: <span id="confV">50%</span><input id="conf" type="range" min="0" max="1" step="0.05" value="0.5"></label>
+        </div>
+        <div id="aiBox" hidden>
+          <h4>Nhạc AI (thay lớp sáng tác + bản ghi)</h4>
+          <div class="grid">
+            <label class="f">Công cụ<select id="aiTool"></select></label>
+            <label class="f">Gói lúc tạo bài<select id="aiPlan"><option value="paid">Trả phí</option><option value="free">Miễn phí</option><option value="unknown">Không rõ</option></select></label>
+            <label class="f">Tải về khi đang trả phí?<select id="aiDl"><option value="yes">Có</option><option value="no">Không</option><option value="unknown">Không rõ</option></select></label>
+            <label class="f">Đóng góp của người<select id="aiHuman"><option value="prompt_only">Chỉ viết prompt</option><option value="own_lyrics">Tự viết lời</option><option value="rearranged_or_rerecorded">Phối lại / thu lại</option><option value="demo_only_fully_rewritten">AI chỉ làm demo, viết lại toàn bộ</option></select></label>
+            <label class="c"><input type="checkbox" id="aiReal"> Prompt nêu tên ca sĩ / bài thật</label>
+            <label class="c"><input type="checkbox" id="ai3p"> Tải lên audio của người khác</label>
+          </div>
+        </div>
+        <p class="hint">Thiếu dữ liệu thì để "Không rõ": DuDuaDuaz sẽ đẩy rủi ro lên, không hạ xuống.</p>
+      </div>
+    </form>
+  </div>
+</header>
+
+<section class="band" id="result" aria-live="polite">
+  <div class="wrap">
+    <h2 id="rTitle">Kết quả</h2>
+    <p class="lead" id="rLead"></p>
+    <div class="warn" id="rWarn"></div>
+    <div class="res">
+      <div class="pn gl dial"><svg viewBox="0 0 200 200" id="dialSvg"></svg><div class="lvl" id="rLvl"></div><div id="rLic"></div>
+        <div class="sc"><div><b id="sR">0</b>Quyền</div><div><b id="sU">0</b>Cách dùng</div><div><b id="sD">0</b>Phát hiện</div></div>
+        <div class="split" id="rSplit"></div></div>
+      <div class="panels">
+        <div class="layers" id="rLayers"></div>
+        <div class="pn gl ov" id="rOv" hidden><h3>Luật cứng đã áp dụng</h3><ul id="rOvL"></ul></div>
+        <div class="pn gl"><h3>Vì sao</h3><ul id="rReasons"></ul></div>
+        <div class="pn gl"><h3>Nên làm gì tiếp</h3><ul id="rSteps"></ul></div>
+        <div class="pn gl"><h3>Giới hạn của DuDuaDuaz</h3><ul id="rLim"></ul></div>
+        <div class="row"><button class="pill" type="button" id="copyJson">Sao chép kết quả JSON</button><span class="hint" id="copied" style="margin:0"></span></div>
+        <p class="disc" id="rDisc"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="detect">
+  <div class="wrap">
+    <p class="eyebrow">Soi file nhạc AI · chạy ngay trên máy bạn</p>
+    <h2>File nhạc này có phải do Suno / Udio tạo ra không?</h2>
+    <p class="lead">Chọn một file nhạc (mp3, wav, m4a…). Trang nghe "dấu vân tay" mà bộ tạo âm thanh của AI để lại ở dải 1–8 kHz rồi cho xác suất. File không rời khỏi máy bạn.</p>
+    <div class="pn gl det">
+      <label class="drop" id="dDrop"><input type="file" id="dFile" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg"><b>Chọn hoặc thả file nhạc vào đây</b><small>Phân tích tối đa 5 phút đầu</small></label>
+      <div class="dres" id="dRes" hidden>
+        <div class="dprob"><b id="dP">–</b><span id="dVerdict"></span></div>
+        <div class="dmeter"><i id="dBar"></i><s style="left:50%"></s></div>
+        <p id="dNote" class="hint" style="margin-top:8px"></p>
+        <div class="row" style="margin-top:10px"><button class="pill w" type="button" id="dUse" hidden>Chấm bản quyền như nhạc AI</button></div>
+        <canvas id="dFp" width="900" height="120" aria-label="Dấu vân tay phổ 1–8 kHz"></canvas>
+        <p class="hint" style="margin-top:4px">Dấu vân tay phổ 1–8 kHz. Nhạc do AI tạo có những đỉnh cao, cách đều nhau như răng lược; nhạc thu thật chỉ có nhiễu lởm chởm, không đều.</p>
+      </div>
+    </div>
+    <p class="hint">Model: <a href="https://github.com/lofcz/ai-music-detector" target="_blank" rel="noopener">lofcz/ai-music-detector</a> (giấy phép MIT), dựa trên bài báo "A Fourier Explanation of AI-Music Artifacts" của nhóm nghiên cứu Deezer (ISMIR 2025). Độ chính xác tác giả công bố trên tập kiểm thử: 99,9%. Nhận ra Suno đến v5 và Udio đến v1.5; công cụ mới hơn, ElevenLabs hay bản đã nén lại / chỉnh tốc độ có thể không nhận ra. Đây là tín hiệu tham khảo, không phải bằng chứng.</p>
+  </div>
+</section>
+
+<section class="band" id="dash">
+  <div class="wrap">
+    <h2 id="dTitle">Dashboard</h2>
+    <p class="lead" id="dLead"></p>
+    <div class="kpis" id="dKpi"></div>
+    <div class="dgrid">
+      <div class="pn gl">
+        <h3>Số bài trend theo mức rủi ro, chia theo cách dùng</h3>
+        <div class="lg" id="dLg"></div>
+        <div id="dBars"></div>
+        <p class="hint">Cùng 20 bài, chỉ đổi cách dùng. Rê chuột vào từng đoạn để xem số bài.</p>
+      </div>
+      <div class="pn gl">
+        <h3>Điểm rủi ro từng bài × cách dùng</h3>
+        <div class="scroll-x"><table class="hm" id="dHm"></table></div>
+        <p class="hint">Bấm một ô để mở kết quả chi tiết của bài đó với cách dùng đó.</p>
+      </div>
+    </div>
+    <div class="pn gl" style="margin-top:16px">
+      <h3>Lịch sử kiểm tra</h3>
+      <ul class="hist" id="dHist"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="market">
+  <div class="wrap">
+    <p class="eyebrow">Nghiên cứu · Thị trường nhạc AI · cập nhật 09/12/2026</p>
+    <h2>Bài nhạc AI nào đang lên, và sẽ được xem bao nhiêu trong 30 ngày tới</h2>
+    <p class="lead">Dự báo theo từng bài, chia theo nguồn gốc, thể loại và xu hướng; kèm các bài nhạc AI nổi bật trên thế giới và ở Việt Nam. Số liệu thị trường và công cụ để tham khảo nằm ở cuối trang.</p>
+    <div class="pn gl" id="fc">
+      <h3>Dự báo lượt xem và lượt dùng sound trên TikTok, 7 và 30 ngày tới</h3>
+      <p class="sub">Tính từ số liệu 14 ngày của vidIQ (24/11 đến 07/12/2026). Lượt dùng sound là số video mới dùng bài; TikTok không công bố lượt tải hay lượt nghe riêng.</p>
+      <div class="fbar">
+        <label class="f">Nhóm theo<select id="fcGroup"><option value="origin">Nguồn gốc nhạc</option><option value="genre">Thể loại</option><option value="type">Loại sound</option><option value="trend">Xu hướng</option></select></label>
+        <label class="f">Lọc nguồn gốc<select id="fcOrigin"><option value="">Tất cả</option></select></label>
+        <label class="f">Kịch bản<select id="fcScen"><option value="low">Thấp: trend tắt nhanh</option><option value="base" selected>Cơ sở</option><option value="high">Cao: trend giữ nhiệt</option></select></label>
+      </div>
+      <div class="dgrid" style="margin-top:12px">
+        <div><h4 class="h4">Lượt xem dự báo 30 ngày theo nhóm</h4><div id="fcSum"></div></div>
+        <div><h4 class="h4">Bài được dự báo nhiều lượt xem nhất trong 30 ngày</h4><div id="fcTop"></div></div>
+      </div>
+      <div class="scroll-x" style="margin-top:14px"><table class="mt fct" id="fcTable"></table></div>
+      <button class="pill" type="button" id="fcMore" style="margin-top:10px"></button>
+      <details class="fadd"><summary>Thêm bài nhạc AI để dự báo</summary>
+        <p class="hint" style="margin-top:6px">Lấy số trên trang sound của TikTok hoặc vidIQ. Bài thêm vào được lưu trên trình duyệt này.</p>
+        <div class="grid3">
+          <label class="f">Tên bài<input id="faTitle" placeholder="VD: Celebrate Me"></label>
+          <label class="f">Nghệ sĩ<input id="faArtist" placeholder="VD: IngaRose"></label>
+          <label class="f">Video mới / ngày<input id="faVpd" type="number" min="0" placeholder="VD: 250"></label>
+          <label class="f">Lượt xem / giờ<input id="faVph" type="number" min="0" placeholder="VD: 800000"></label>
+          <label class="f">Tăng trưởng 14 ngày (lần)<input id="faGr" type="number" min="0" step="0.1" value="1"></label>
+          <label class="f">Thể loại<input id="faGenre" placeholder="VD: Pop"></label>
+          <label class="f">Nguồn gốc<select id="faOrigin"><option value="ai">Nhạc AI (đã xác nhận)</option><option value="maybe">Có thể là AI</option><option value="human">Người sáng tác / biểu diễn</option><option value="unknown">Chưa rõ</option></select></label>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="go" type="button" id="faAdd">Thêm vào bảng dự báo</button><span class="hint" id="faMsg" style="margin:0"></span></div>
+      </details>
+      <div class="pn ref">
+        <h4 class="h4">Bài nhạc AI đã xác nhận: số liệu thực tế để đối chiếu</h4>
+        <ul class="hist" id="fcRef"></ul>
+      </div>
+      <p class="hint">Cách tính: lượt xem / ngày hiện tại = lượt xem / giờ × 24. Tốc độ tăng mỗi ngày lấy từ mức tăng 14 ngày, rồi giảm dần về mức "tắt trend" (giảm 6% / 3% / 1% mỗi ngày tùy kịch bản), nửa chu kỳ 7 ngày. Đơn vị: tr = triệu. Đây là ước lượng xu hướng, không phải cam kết; trend TikTok có thể bùng hoặc tắt đột ngột.</p>
+    </div>
+    <div class="dgrid" style="margin-top:16px">
+      <div class="pn gl">
+        <h3>Nghệ sĩ và bài nhạc AI nổi bật</h3>
+        <p class="sub">Thể loại đi đầu: country, R&amp;B / soul, soft rock</p>
+        <ul class="hist" id="mActs"></ul>
+      </div>
+      <div class="pn gl">
+        <h3>Tại Việt Nam</h3>
+        <p class="sub">Suno được báo chí gọi là "cơn sốt" của thị trường Việt</p>
+        <ul class="hist" id="mVN"></ul>
+      </div>
+    </div>
+    <div class="pn gl" style="margin-top:16px">
+      <h3>Điều này có nghĩa gì khi bạn dùng nhạc AI</h3>
+      <ul id="mDo"></ul>
+    </div>
+    <details class="ref2">
+      <summary>Tham khảo: số liệu thị trường và công cụ tạo nhạc AI</summary>
+      <p class="hint" style="margin:6px 0 12px">Tổng hợp từ thông cáo của Deezer, Billboard / Luminate và các trang theo dõi công cụ AI. Số có ghi "ước tính" lấy từ trang thống kê thứ cấp.</p>
+    <div class="kpis" id="mKpi"></div>
+    <div class="dgrid">
+      <div class="pn gl">
+        <h3>Thị phần lưu lượng web của công cụ tạo nhạc AI</h3>
+        <p class="sub">Tháng 6/2026, % lượt truy cập trong nhóm công cụ nhạc AI (ước tính)</p>
+        <div id="mShare"></div>
+      </div>
+      <div class="pn gl">
+        <h3>Tỷ lệ bài nhạc AI trong số bài tải lên Deezer mỗi ngày</h3>
+        <p class="sub">% bài mới mỗi ngày được Deezer nhận diện là do AI tạo hoàn toàn</p>
+        <div class="cols" id="mDeezer"></div>
+      </div>
+    </div>
+    <div class="pn gl" style="margin-top:16px">
+      <h3>Công cụ nào đang thịnh, và dùng thương mại có an toàn không</h3>
+      <p class="sub">Đánh giá rủi ro là nhận định của DuDuaDuaz dựa trên tình trạng cấp phép / kiện tụng đã công bố; luôn đọc lại điều khoản chính thức trước khi phát hành.</p>
+      <div class="scroll-x"><table class="mt" id="mTools"></table></div>
+    </div>
+    <details class="srcs"><summary>Nguồn số liệu</summary><ul id="mSrc"></ul></details>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="trend">
+  <div class="wrap">
+    <h2>20 âm thanh thịnh hành trên TikTok, đã chấm rủi ro</h2>
+    <p class="lead">Lướt băng chuyền để chọn bài. Rủi ro của bài trend phụ thuộc chủ yếu vào cách bạn dùng: gắn sound ngay trong TikTok bằng tài khoản cá nhân đã được nền tảng cấp phép, còn tải về làm nhạc nền hay quảng cáo thì khác hẳn.</p>
+  </div>
+  <div class="flow" id="flow" tabindex="0" aria-label="Băng chuyền bài trend"></div>
+  <div class="wrap">
+    <div class="dock gl">
+      <button class="ib" type="button" id="prev" aria-label="Bài trước"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h2v12H4zM17 4v12L7 10z"/></svg></button>
+      <button class="ib" type="button" id="next" aria-label="Bài sau"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M14 4h2v12h-2zM3 4v12l10-6z"/></svg></button>
+      <div class="now" id="now"></div>
+      <select id="mode" aria-label="Cách dùng bài trend">
+        <option value="tt_personal">Gắn sound trong TikTok, tài khoản cá nhân</option>
+        <option value="tt_business">TikTok doanh nghiệp / quảng cáo</option>
+        <option value="yt_bg">Tải về làm nhạc nền YouTube có kiếm tiền</option>
+        <option value="fb_shop">Nhạc nền Reels fanpage bán hàng</option>
+      </select>
+      <button class="go" type="button" id="checkSel">Kiểm tra bài này</button>
+    </div>
+    <div class="list" id="tList"></div>
+    <p class="src">Nguồn: bảng xếp hạng TikTok của vidIQ, 24/11 đến 07/12/2026. Hãng, năm phát hành và Content ID là giả định của DuDuaDuaz, chưa xác minh: chọn bài rồi sửa trong mục Nâng cao. Bìa nhạc là hình vẽ minh họa.</p>
+  </div>
+</section>
+
+<section class="band" id="tests">
+  <div class="wrap">
+    <h2>19 ca kiểm thử bắt buộc: <span id="tSum"></span></h2>
+    <p class="lead">Chạy lại mỗi khi cấu hình thay đổi. Công thức nhân: Điểm = (Quyền × Cách dùng / 100) × (0.7 + 0.3 × Phát hiện / 100) + phạt thiếu dữ liệu, rồi tách rủi ro nền tảng / pháp lý và áp luật cứng.</p>
+    <table class="stack"><thead><tr><th>#</th><th>Tình huống</th><th>Kỳ vọng</th><th>Điểm</th><th>Nền tảng / Pháp lý</th><th>Kết quả</th></tr></thead><tbody id="tBody"></tbody></table>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <h2>Luật chấm điểm</h2>
+    <p class="lead">Toàn bộ luật DuDuaDuaz đang dùng, viết thành câu. Sửa con số hoặc bật / tắt ngay trong câu: cả trang được chấm lại tức thì. Các con số cần luật sư sở hữu trí tuệ xác nhận và cập nhật định kỳ.</p>
+    <div class="tabs" id="cfgTabs"></div>
+    <div class="pn gl rules" id="cfgBody"></div>
+    <div class="row" style="margin-top:12px"><button class="pill" type="button" id="resetCfg">Khôi phục luật mặc định</button><span class="hint" id="cfgMsg" style="margin:0"></span></div>
+  </div>
+</section>
+
+<footer>DuDuaDuaz · Kết quả là ước tính rủi ro, không phải tư vấn pháp lý. Mục đích thương mại lớn: hãy tham vấn luật sư sở hữu trí tuệ.</footer>
+
+<script>/*ENGINE*/</script>
+<script>/*TESTS*/</script>
+<script>/*AIDETECT*/</script>
+<script>
+{
+const DEFAULT_CFG = /*CFG*/;
+const clone = o => JSON.parse(JSON.stringify(o));
+let CFG = clone(DEFAULT_CFG);
+const E = window.CopyrightEngine, $ = id => document.getElementById(id), YEAR = new Date().getFullYear();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase().trim();
+const keys = o => Object.keys(o).filter(k => !k.startsWith('_'));
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const LIC = [['all_rights_reserved','Giữ mọi quyền'],['cc_by','CC BY'],['cc_by_sa','CC BY-SA'],['cc_by_nc','CC BY-NC'],['cc0','CC0'],['royalty_free','Royalty-free'],['unknown','Không rõ']];
+for (const id of ['compLic','recLic']) $(id).innerHTML = LIC.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+function fillSelects(){
+  const pv = $('platform').value, dv = $('dest').value, tv = $('aiTool').value;
+  $('platform').innerHTML = keys(CFG.platforms).map(k => `<option value="${esc(k)}">${esc(CFG.platforms[k].name || k)}</option>`).join('');
+  $('dest').innerHTML = '<option value="">Không gửi hãng / nhà phân phối</option>' + keys(CFG.destinations).map(k => `<option value="${esc(k)}">${esc(CFG.destinations[k].name || k)}</option>`).join('');
+  $('aiTool').innerHTML = keys(CFG.ai_tools).map(k => `<option value="${esc(k)}">${esc(CFG.ai_tools[k].name || k)}</option>`).join('') + '<option value="other">Công cụ khác (chưa có hồ sơ)</option>';
+  if (pv) $('platform').value = pv; if (dv) $('dest').value = dv; if (tv) $('aiTool').value = tv;
+}
+
+/* Bìa nhạc minh họa */
+const art = i => { const h = (i * 47 + 250) % 360, h2 = (h + 50) % 360; return `background:radial-gradient(circle at 75% 80%,hsl(${h2} 85% 60%) 0,transparent 55%),linear-gradient(135deg,hsl(${h} 70% 45%),hsl(${(h+300)%360} 60% 25%))`; };
+const ICON = { prev:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h2v12H4zM17 4v12L7 10z"/></svg>', next:'<svg viewBox="0 0 20 20" fill="currentColor"><path d="M14 4h2v12h-2zM3 4v12l10-6z"/></svg>', pause:'<svg viewBox="0 0 14 14" fill="currentColor"><path d="M3 2h3v10H3zM8 2h3v10H8z"/></svg>' };
+
+/* Hồ sơ giả định cho bài trend (v2) */
+const base = (o) => ({ origin:'foreign', is_folk_or_traditional:false, derivative:{exists:false,kind:null,authorized_by_composition_owner:'unknown'}, ai:{is_ai_generated:false}, ...o });
+const P = {
+  orig: n => base({ note: n || 'Âm thanh do người dùng tải lên; có thể là đoạn cắt từ bài thương mại. Không rõ chủ quyền.', composition:{authors:[],cmo:[],license_type:'unknown'}, recording:{label:null,label_tier:'unknown',first_publication_year:null,license_type:'unknown',content_id_registered:'unknown'}, data_confidence:0.3 }),
+  major: (label, y, n) => base({ note: n, composition:{authors:[{name:'',is_alive:true}],cmo:['CMO nước ngoài'],license_type:'all_rights_reserved'}, recording:{label,label_tier:'major',first_publication_year:y,license_type:'all_rights_reserved',content_id_registered:'yes'}, data_confidence:0.75 }),
+  creator: n => base({ note: n || 'Giọng kể / âm thanh do chính nhà sáng tạo làm; họ còn sống và giữ quyền.', composition:{authors:[{name:'',is_alive:true}],cmo:[],license_type:'all_rights_reserved'}, recording:{label:'Nhà sáng tạo',label_tier:'indie',first_publication_year:2026,license_type:'all_rights_reserved',content_id_registered:'no'}, data_confidence:0.6 }),
+  chopin: lab => base({ note:'Nhạc Chopin (mất 1849) đã hết bảo hộ, nhưng bản thu này của ' + lab + ' vẫn còn bảo hộ.', composition:{authors:[{name:'Frédéric Chopin',death_year:1849,is_alive:false}],cmo:[],license_type:'all_rights_reserved'}, recording:{label:lab,label_tier:'indie',first_publication_year:2020,license_type:'all_rights_reserved',content_id_registered:'unknown'}, data_confidence:0.7 }),
+  unver: (lab, n, rec) => base({ note: n || 'Chưa xác minh được hãng phát hành.', composition:{authors:[{name:'',is_alive:true}],cmo:[],license_type:'all_rights_reserved'}, recording:{label:lab,label_tier:'unknown',first_publication_year:2026,license_type:'all_rights_reserved',content_id_registered:'unknown',...(rec||{})}, data_confidence:0.5 }),
+};
+const TREND = [
+  ['som original','por um propósito','original',453,'10.1M',0.8,P.orig()],
+  ['boom clap','˖ . ݁𝜗𝜚. ݁₊','song',397,'4.1M',1.4,P.major('Atlantic / Warner (giả định)',2014,'Nhiều khả năng là bản chỉnh tốc độ của "Boom Clap" (Charli XCX, 2014) do tài khoản khác đăng lại. Bản gốc thuộc hãng major.')],
+  ["Shotta's",'Season 25','song',324,'3.7M',0.9,P.unver(null)],
+  ['Chopin Nocturne No. 2 Piano Mono','moshimo sound design','song',838,'3.1M',1.0,P.chopin('moshimo sound design')],
+  ['original sound','(ẩn danh)','original',194,'2.9M',2.2,P.orig()],
+  ['original sound','୨ৎ','original',188,'2.2M',1.0,P.orig()],
+  ['Coming Up Roses','Harry Styles','song',333,'2.1M',0.8,P.major('Columbia / Sony (giả định)',2026,'Nghệ sĩ quốc tế thuộc hãng major, gần như chắc chắn có Content ID.')],
+  ['original sound','guy ☆','original',54,'1.9M',0.8,P.orig()],
+  ['Flower In A Hurricane (GTA VI Original Score)','Justice, Tame Impala, SZA, King Gizzard','song',612,'1.6M',0.7,P.major('Hãng major (giả định)',2026,'Nhạc game của nhiều nghệ sĩ lớn: nhiều bên giữ quyền, quét Content ID chặt.')],
+  ['original sound','larpniverse','original',217,'1.5M',1.4,P.creator()],
+  ['original sound','glckinthelouie_','original',260,'1.5M',1.0,P.orig('Video dùng sound này hát nhép một bài rap: nhiều khả năng là đoạn cắt từ bài thương mại.')],
+  ['QKThr','Aphex Twin','song',316,'1.5M',0.9,{...P.unver('Warp Records (giả định)','Hãng độc lập của Anh; phát hành khoảng thập niên 1990, cần xác minh. Vẫn còn bảo hộ.',{label_tier:'indie',first_publication_year:1995}),data_confidence:0.6}],
+  ['sonido original','danifaxx','original',208,'1.5M',2.7,P.orig('Nhảy theo một bản nhạc Latin: nhiều khả năng là đoạn cắt từ bài thương mại.')],
+  ['Piano famous song Chopin Deep deep clear beauty','RYOpianoforte','song',346,'1.3M',1.0,P.chopin('RYOpianoforte')],
+  ['Paper Moon Static','Marnie Cusk','song',533,'1.3M',0.9,P.unver(null)],
+  ['Saxophones getting louder - Sped Up','AntonioVivald','song',283,'1.3M',0.9,P.orig('Bản "sped up" đăng lại bởi tài khoản không rõ; không rõ chủ quyền bản gốc.')],
+  ['original sound','Niki 🐰','original',366,'1.2M',0.8,P.orig()],
+  ['original sound','(ẩn danh)','original',366,'1.2M',1.1,P.orig()],
+  ['Music All Over Her Body','Finn Askew','song',251,'1.2M',1.9,P.unver('Chưa xác minh','Nghệ sĩ đang lên; chưa xác minh hãng. Coi như còn bảo hộ.')],
+  ['original sound','larpniverse','original',253,'1.1M',0.7,P.creator()],
+].map(([title,artist,type,vpd,vph,gr,p],i) => ({ i, title, artist, type, vpd, vph, gr, track:{ title, artists:[artist], ...clone(p) } }));
+
+const noLic = { has_license:false };
+const MODES = {
+  tt_personal: t => (t.type === 'song' || t.track.recording.label === 'Nhà sáng tạo')
+    ? { usage_type:'background_in_video', platform:'tiktok', monetized:false, commercial:false, license:{ has_license:true, evidence:'verified', scope_usage_types:['background_in_video'], scope_platforms:['tiktok'], scope_territories:['VN'], valid_from:null, valid_to:null }, _note:'Gắn sound từ thư viện TikTok: nền tảng cấp phép (hoặc điều khoản cho phép dùng lại âm thanh) khi dùng trong TikTok bằng tài khoản cá nhân. Bên quyền vẫn có thể yêu cầu tắt tiếng; tải về dùng nơi khác thì không còn được cấp phép.' }
+    : { usage_type:'background_in_video', platform:'tiktok', monetized:false, commercial:false, license:noLic },
+  tt_business: () => ({ usage_type:'advertising', platform:'tiktok', monetized:false, commercial:true, license:noLic }),
+  yt_bg: () => ({ usage_type:'background_in_video', platform:'youtube', monetized:true, commercial:false, license:noLic }),
+  fb_shop: () => ({ usage_type:'advertising', platform:'facebook', monetized:false, commercial:true, license:noLic }),
+};
+const fullU = u => ({ excerpt_seconds:0, territory:'VN', use_date:todayStr(), release_destination_id:null, ...u });
+const scoreTrend = t => E.check(t.track, fullU(MODES[$('mode').value](t)), CFG, YEAR);
+
+/* Form */
+const USAGES = Object.keys(DEFAULT_CFG.rules.usage_scores);
+let usage = 'background_in_video', isAI = false;
+function chips(){ $('usageChips').innerHTML = USAGES.map(u => `<button type="button" class="chip${u===usage?' on':''}" data-u="${u}">${E.USAGE_LABELS[u]}</button>`).join(''); }
+$('usageChips').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; usage = b.dataset.u; chips(); ctxLine(); live(); });
+function setAI(on){ isAI = on; $('aiBtn').setAttribute('aria-pressed', on); $('aiBtn').style.background = on ? 'rgba(255,255,255,.32)' : ''; $('aiBox').hidden = !on; }
+$('aiBtn').onclick = () => { setAI(!isAI); if (isAI) toggle($('adv'), 'dAdv', true); ctxLine(); live(); };
+
+function readTrack(){
+  const a = $('author').value, d = parseInt($('death').value), y = parseInt($('pubYear').value), dk = $('deriv').value;
+  const authors = a === 'alive' ? [{name:'',is_alive:true}] : a === 'dead' ? [{name:'',death_year:isNaN(d)?null:d,is_alive:false}] : a === 'nodata' ? [{name:'',death_year:null,is_alive:false}] : [];
+  return { title: $('q').value.trim() || 'Bài chưa đặt tên', artists:[], origin:$('origin').value, is_folk_or_traditional:$('folk').checked,
+    composition:{ authors, cmo: $('cmo').checked ? ['VCPMC'] : [], license_type:$('compLic').value },
+    derivative:{ exists: !!dk, kind: dk || null, authorized_by_composition_owner:$('derivAuth').value },
+    recording: isAI ? { label:null, label_tier:'self', first_publication_year:null, license_type:'unknown', content_id_registered:$('cid').value } : { label:$('label').value.trim() || null, label_tier:$('tier').value, first_publication_year:isNaN(y)?null:y, license_type:$('recLic').value, content_id_registered:$('cid').value },
+    ai: isAI ? { is_ai_generated:true, tool_id:$('aiTool').value, plan_at_creation:$('aiPlan').value, downloaded_on_paid_plan:$('aiDl').value, human_contribution:$('aiHuman').value, prompt_mentions_real_artist_or_song:$('aiReal').checked, uploaded_third_party_audio:$('ai3p').checked } : { is_ai_generated:false },
+    data_confidence: parseFloat($('conf').value) };
+}
+function readUsage(){
+  const sc = $('scope').checked;
+  return { usage_type:usage, platform:$('platform').value, release_destination_id:$('dest').value || null, monetized:$('monetized').checked, commercial:$('commercial').checked,
+    excerpt_seconds:parseInt($('excerpt').value)||0, territory:$('terr').value, use_date:todayStr(), paid_streaming:$('paid').checked,
+    license:{ has_license:$('hasLic').checked, evidence:$('evid').value, scope_usage_types: sc ? [usage] : [], scope_platforms: sc ? [$('platform').value] : [], scope_territories:[$('licTerr').value], valid_from:null, valid_to:$('validTo').value || null } };
+}
+function fillTrack(t){
+  const a = t.composition.authors;
+  $('author').value = !a.length ? 'anon' : a.some(x=>x.is_alive) ? 'alive' : a.some(x=>x.death_year==null) ? 'nodata' : 'dead';
+  $('death').value = a.length && !a.some(x=>x.is_alive) ? (Math.max(...a.map(x=>x.death_year||0)) || '') : '';
+  $('origin').value = t.origin || 'unknown'; $('folk').checked = !!t.is_folk_or_traditional;
+  $('cmo').checked = (t.composition.cmo||[]).length > 0; $('compLic').value = t.composition.license_type || 'unknown';
+  const d = t.derivative || {}; $('deriv').value = d.exists ? d.kind : ''; $('derivAuth').value = d.authorized_by_composition_owner || 'unknown';
+  $('label').value = t.recording.label || ''; $('tier').value = t.recording.label_tier || 'unknown'; $('pubYear').value = t.recording.first_publication_year ?? '';
+  $('recLic').value = t.recording.license_type || 'unknown'; $('cid').value = t.recording.content_id_registered || 'unknown';
+  $('conf').value = t.data_confidence ?? 0.5; $('confV').textContent = Math.round($('conf').value*100) + '%';
+  setAI(!!(t.ai && t.ai.is_ai_generated));
+}
+function fillUsage(u){
+  usage = u.usage_type; chips(); $('platform').value = u.platform; $('dest').value = u.release_destination_id || ''; $('terr').value = u.territory || 'VN';
+  $('monetized').checked = !!u.monetized; $('commercial').checked = !!u.commercial; $('excerpt').value = u.excerpt_seconds || 0; $('paid').checked = false;
+  const l = u.license || {}; $('hasLic').checked = !!l.has_license; $('evid').value = l.evidence || 'self_declared'; $('scope').checked = true; $('licTerr').value = (l.scope_territories||['VN'])[0]; $('validTo').value = l.valid_to || '';
+  ctxLine();
+}
+const PN = k => (CFG.platforms[k] || {}).name || k;
+function ctxLine(){ const u = readUsage(); $('ctx').textContent = `${isAI ? 'Nhạc AI · ' : ''}${E.USAGE_LABELS[u.usage_type]} · ${PN(u.platform)}${u.monetized?' · kiếm tiền':''}${u.commercial?' · thương mại':''}${u.license.has_license?' · có giấy phép':''}. Bấm + để đổi cách dùng.`; }
+function toggle(btn, id, force){ const open = force ?? !$(id).classList.contains('open'); $(id).classList.toggle('open', open); btn.setAttribute('aria-expanded', open); }
+$('plus').onclick = () => toggle($('plus'), 'dUse');
+$('adv').onclick = () => toggle($('adv'), 'dAdv');
+$('navAdv').onclick = () => { toggle($('adv'), 'dAdv', true); $('top').scrollIntoView(); };
+$('conf').oninput = () => { $('confV').textContent = Math.round($('conf').value*100) + '%'; };
+
+/* Kết quả */
+let lastOut = null, shown = false, ctx = { warn:'', note:'' };
+const COL = { green:'#3fd08a', yellow:'#f5c842', orange:'#ff9a3d', red:'#ff4d6a' };
+const ST = { PUBLIC:'Hết bảo hộ', OWNED:'Bạn sở hữu', NONE:'Không có', OWNED_OR_OPEN:'Từ tác phẩm hết hạn', LICENSED_OPEN:'Giấy phép mở', AUTHORIZED:'Đã được phép', UNAUTHORIZED:'Chưa được phép', UNKNOWN:'Chưa rõ', PROTECTED:'Còn bảo hộ', AI_LICENSED_USE:'Được dùng theo điều khoản', AI_TERMS_VIOLATION:'Trái điều khoản công cụ', AI_THIRD_PARTY_RISK:'Có thể giống bài thật' };
+const colorOf = s => s <= CFG.rules.levels.low ? 'green' : s <= CFG.rules.levels.medium ? 'yellow' : s <= CFG.rules.levels.high ? 'orange' : 'red';
+function render(t, u){
+  const r = E.check(t, u, CFG, YEAR); lastOut = { tool:'DuDuaDuaz', track:{ title:t.title, artists:t.artists }, usage:u, ...r };
+  logCheck(t, u, r);
+  $('result').classList.add('show');
+  $('rTitle').textContent = t.title + (t.artists && t.artists[0] ? ' · ' + t.artists[0] : '');
+  $('rLead').textContent = `${t.ai && t.ai.is_ai_generated ? 'Nhạc AI. ' : ''}${E.USAGE_LABELS[u.usage_type]} trên ${PN(u.platform)}${u.monetized?', bật kiếm tiền':''}${u.commercial?', mục đích thương mại':''}${u.release_destination_id ? ', gửi ' + (CFG.destinations[u.release_destination_id]||{}).name : ''}.` + (ctx.note ? ' ' + ctx.note : '');
+  $('rWarn').style.display = ctx.warn ? 'block' : 'none'; $('rWarn').textContent = ctx.warn;
+  const s = r.scores.final, c = COL[r.color], L = 2*Math.PI*80;
+  $('dialSvg').innerHTML = `<circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="16"/><circle cx="100" cy="100" r="80" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L*s/100} ${L}" transform="rotate(-90 100 100)"/><text x="100" y="112" text-anchor="middle" fill="#f6f3ff" font-size="52" font-weight="800" font-family="Be Vietnam Pro, sans-serif">${s}</text><text x="100" y="138" text-anchor="middle" fill="#c9c2e6" font-size="13">/ 100</text>`;
+  $('rLvl').textContent = r.label; $('rLvl').style.color = c;
+  $('rLic').innerHTML = r.license_label ? `<span class="badge b-yellow" style="margin-top:6px">Giấy phép ${esc(r.license_label)}</span>` : '';
+  $('sR').textContent = r.scores.rights; $('sU').textContent = r.scores.usage; $('sD').textContent = r.scores.detect;
+  const act = { claim_or_block:'claim / chặn', mute_or_remove:'tắt tiếng / gỡ', mute_or_block:'tắt tiếng / chặn', cmo_inspection:'CMO kiểm tra', reject_or_takedown:'từ chối / gỡ', takedown_notice:'yêu cầu gỡ' }[r.typical_action] || '';
+  $('rSplit').innerHTML = [['Rủi ro nền tảng' + (act ? ' (' + act + ')' : ''), r.scores.platform_risk], ['Rủi ro pháp lý (phạt, kiện)', r.scores.legal_risk]].map(([n, v]) =>
+    `<div><div class="lab"><span>${n}</span><b>${v}</b></div><div class="bar"><i style="width:${v}%;background:${COL[colorOf(v)]}"></i></div></div>`).join('');
+  const LY = [['Lớp sáng tác', 'composition', (t.composition.cmo||[]).join(', ')], ['Lớp phái sinh', 'derivative', ''], ['Lớp bản ghi', 'recording', t.recording.label], ['Nhạc AI', 'ai', t.ai && t.ai.tool_id ? (CFG.ai_tools[t.ai.tool_id]||{}).name : '']];
+  $('rLayers').innerHTML = LY.filter(([,k]) => r.layers[k]).map(([h, k, who]) => { const l = r.layers[k];
+    return `<div class="pn gl"><h3>${h}</h3><p class="st">${ST[l.status] || l.status} · ${l.score} điểm</p><p>${esc(l.note)}${who ? (k === 'ai' ? '. Công cụ: ' : '. Bên giữ quyền: ') + esc(who) : ''}</p></div>`; }).join('') +
+    (r.layers.ai ? '' : `<div class="pn gl"><h3>Lớp biểu diễn</h3><p>Ca sĩ, nhạc công có quyền liên quan riêng, đi kèm lớp bản ghi. Tự hát tự thu thì lớp này thuộc về bạn.</p></div>`);
+  $('rOv').hidden = !r.overrides_applied.length; $('rOvL').innerHTML = r.overrides_applied.map(x => `<li>${esc(x)}</li>`).join('');
+  $('rReasons').innerHTML = r.reasons.map(x => `<li>${esc(x)}</li>`).join('');
+  $('rSteps').innerHTML = r.next_steps.map(x => `<li>${esc(x)}</li>`).join('');
+  $('rLim').innerHTML = r.limitations.map(x => `<li>${esc(x)}</li>`).join('');
+  $('rDisc').textContent = r.disclaimer; $('copied').textContent = '';
+}
+function live(){ if (shown) render(readTrack(), readUsage()); }
+$('form').addEventListener('input', e => { if (e.target.id !== 'q') { ctxLine(); live(); } });
+$('form').addEventListener('change', () => { ctxLine(); live(); });
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = norm($('q').value); ctx = { warn:'', note:'' };
+  if (q && !isAI) {
+    const hit = TREND.find(t => t.title !== 'original sound' && (norm(t.title).includes(q) || norm(t.artist).includes(q)));
+    if (hit) { fillTrack(hit.track); ctx.note = hit.track.note; $('q').value = hit.title; }
+    else { fillTrack(base({ origin:'unknown', composition:{authors:[],cmo:[],license_type:'unknown'}, recording:{label:null,label_tier:'unknown',first_publication_year:null,license_type:'unknown',content_id_registered:'unknown'}, data_confidence:0.3 }));
+      ctx.warn = 'Chưa có bài này trong dữ liệu. Đã chấm theo nguyên tắc "thiếu dữ liệu thì đẩy rủi ro lên". Mở Nâng cao để nhập tác giả, hãng, năm phát hành (hoặc bật Nhạc AI nếu bài do AI tạo).'; }
+  }
+  shown = true; render(readTrack(), readUsage()); $('result').scrollIntoView();
+});
+$('copyJson').onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(lastOut, null, 2)); $('copied').textContent = 'Đã sao chép.'; } catch { $('copied').textContent = 'Trình duyệt chặn sao chép.'; } };
+function openTrend(i){
+  const t = TREND[i], u = fullU(MODES[$('mode').value](t));
+  $('q').value = t.title; fillTrack(t.track); fillUsage(u);
+  ctx = { warn:'', note: [t.track.note, u._note].filter(Boolean).join(' ') };
+  shown = true; const tr = readTrack(); tr.artists = [t.artist]; render(tr, readUsage());
+  $('result').scrollIntoView();
+}
+
+/* Thẻ trôi trong hero */
+const SPOTS = [[2,15,-14,''],[2,62,-10,''],[12,38,8,'x'],[76,13,12,''],[80,42,16,'x'],[74,80,8,'x']];
+const PICK = [6,3,8,1,11,13];
+function player(t, r, cls, style){ const s = r.scores.final;
+  return `<div class="fp gl ${cls}" style="${style}" data-i="${t.i}" role="button" tabindex="0" aria-label="Kiểm tra ${esc(t.title)}">
+    <div class="top"><div class="art" style="${art(t.i)}"></div><div style="min-width:0"><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div></div>
+    <div class="bar"><i style="width:${Math.max(4,s)}%;background:${COL[r.color]}"></i></div>
+    <div class="times"><span class="badge b-${r.color}">${s} · ${r.label.replace('Rủi ro ','')}</span><span>${t.vph} xem/giờ</span></div>
+    <div class="ctrl">${ICON.prev}<span class="pp">${ICON.pause}</span>${ICON.next}</div></div>`; }
+function floaters(){
+  $('floaters').innerHTML = SPOTS.map(([x,y,rot,cls],k) => { const t = TREND[PICK[k]];
+    return player(t, scoreTrend(t), cls, `left:${x}%;top:${y}%;transform:rotateY(${-rot*1.6}deg) rotateZ(${rot/4}deg)${x>50?';margin-left:-80px':''};animation-delay:${-k*1.3}s`); }).join('');
+}
+$('floaters').addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (c) openTrend(+c.dataset.i); });
+$('floaters').addEventListener('keydown', e => { const c = e.target.closest('[data-i]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openTrend(+c.dataset.i); } });
+
+/* Băng chuyền + dock */
+let sel = 6;
+function flowRender(){
+  $('flow').innerHTML = TREND.map(t => { const r = scoreTrend(t);
+    return `<div class="cv gl" data-i="${t.i}"><div class="big" style="${art(t.i)}"><span class="badge b-${r.color}">${r.scores.final} · ${r.label.replace('Rủi ro ','')}</span></div><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></div>`; }).join('');
+  flowFx();
+}
+function flowFx(){
+  const f = $('flow'), mid = f.getBoundingClientRect().left + f.clientWidth/2; let best = 1e9;
+  for (const c of f.children) { const b = c.getBoundingClientRect(), d = (b.left + b.width/2 - mid) / b.width;
+    if (Math.abs(d) < best) { best = Math.abs(d); sel = +c.dataset.i; }
+    const a = Math.max(-1.6, Math.min(1.6, d));
+    c.style.transform = `rotateY(${-a*28}deg) scale(${1 - Math.min(Math.abs(a),1.6)*0.12})`; c.style.opacity = 1 - Math.min(Math.abs(a),1.6)*0.25; }
+  nowBar();
+}
+function nowBar(){ const t = TREND[sel], r = scoreTrend(t);
+  $('now').innerHTML = `<div class="art" style="${art(t.i)}"></div><div style="min-width:0;flex:1"><b>${esc(t.title)}</b><small>${esc(t.artist)} · ${t.vpd} video/ngày</small></div><span class="badge b-${r.color}">${r.scores.final}</span>`; }
+let raf = 0; $('flow').addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(flowFx); }, { passive:true });
+const go = (i, instant) => { const f = $('flow'), c = f.children[(i + TREND.length) % TREND.length]; f.scrollTo({ left: c.offsetLeft - (f.clientWidth - c.offsetWidth) / 2, behavior: instant || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+$('flow').addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (!c) return; if (+c.dataset.i === sel) openTrend(sel); else go(+c.dataset.i); });
+$('flow').addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(sel+1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(sel-1); } if (e.key === 'Enter') openTrend(sel); });
+$('prev').onclick = () => go(sel-1); $('next').onclick = () => go(sel+1);
+$('checkSel').onclick = () => openTrend(sel);
+function trendList(){
+  $('tList').innerHTML = TREND.map(t => { const r = scoreTrend(t);
+    return `<div class="tr gl" data-i="${t.i}" role="button" tabindex="0"><span class="n">${t.i+1}</span><div class="art" style="${art(t.i)}"></div><div><b>${esc(t.title)}<span class="tag">${t.type==='song'?'bài hát':'âm thanh gốc'}</span></b><small>${esc(t.artist)}</small></div>
+      <div class="m"><span>${t.vpd} video/ngày</span> · <span>${t.vph} xem/giờ</span> · <span>×${t.gr} tăng</span></div>
+      <span class="badge b-${r.color}" style="justify-self:end">${r.scores.final} · ${r.label.replace('Rủi ro ','')}</span></div>`; }).join('');
+}
+$('tList').addEventListener('click', e => { const c = e.target.closest('[data-i]'); if (c) openTrend(+c.dataset.i); });
+$('tList').addEventListener('keydown', e => { const c = e.target.closest('[data-i]'); if (c && e.key === 'Enter') openTrend(+c.dataset.i); });
+$('mode').onchange = () => { flowRender(); trendList(); floaters(); dashRender(); };
+
+/* Kiểm thử */
+function runTests(){
+  let pass = 0;
+  $('tBody').innerHTML = window.TEST_CASES.map(([n, name, t, u, ok, exp]) => { const r = E.check(t, u, CFG, 2026); let p = false; try { p = !!ok(r, E, CFG); } catch {} pass += p;
+    return `<tr><td class="num">${n}</td><td>${esc(name)}</td><td>${esc(exp)}</td><td class="num"><span class="badge b-${r.color}">${r.scores.final}</span></td><td class="num">${r.scores.platform_risk} / ${r.scores.legal_risk}</td><td class="${p?'ok':'bad'}">${p?'Đạt':'Không đạt'}</td></tr>`; }).join('');
+  $('tSum').textContent = `đạt ${pass}/${window.TEST_CASES.length}`;
+}
+
+/* Luật chấm điểm: hiển thị bằng lời, chỉnh trực tiếp con số; không lộ file cấu hình */
+const RS = { PUBLIC:'Đã hết bảo hộ', OWNED:'Bạn tự sở hữu (tự thu âm)', NONE:'Không có bản phái sinh', OWNED_OR_OPEN:'Phái sinh từ tác phẩm đã hết hạn', LICENSED_OPEN:'Giấy phép mở, dùng đúng điều kiện', AUTHORIZED:'Phái sinh đã được phép', AI_LICENSED_USE:'Nhạc AI dùng đúng điều khoản công cụ', LICENSED_OPEN_NEEDS_SHARE_ALIKE:'Giấy phép CC BY-SA khi phát hành thương mại (phải chia sẻ tương tự)', UNKNOWN:'Chưa rõ tình trạng', PROTECTED_indie:'Còn bảo hộ, chủ sở hữu indie', LICENSED_OPEN_MISUSE:'Giấy phép mở nhưng dùng sai điều kiện', AI_TERMS_VIOLATION:'Nhạc AI dùng trái điều khoản công cụ', PROTECTED_cmo_or_regional_big:'Còn bảo hộ, có CMO (VCPMC…) hoặc hãng lớn khu vực', AI_THIRD_PARTY_RISK:'Nhạc AI có thể giống bài thật', UNAUTHORIZED:'Bản phái sinh chưa được phép', PROTECTED_major:'Còn bảo hộ, hãng major quốc tế' };
+const DS = { content_id_and_auto:'Bài có Content ID và nền tảng quét tự động', big_label_and_auto:'Hãng major / hãng lớn và nền tảng quét tự động', release_via_label_or_distributor:'Phát hành thương mại qua hãng / nhà phân phối (có thẩm định)', offline_with_cmo:'Phát ở cửa hàng / sự kiện và bài do CMO quản lý', content_id_unknown:'Chưa rõ có Content ID hay không', indie_no_content_id:'Indie, không có Content ID', personal_listening:'Nghe cá nhân' };
+const ACT = { claim_or_block:'claim / chặn', mute_or_remove:'tắt tiếng / gỡ', mute_or_block:'tắt tiếng / chặn', cmo_inspection:'CMO kiểm tra', reject_or_takedown:'từ chối / gỡ', takedown_notice:'yêu cầu gỡ' };
+const AIP = { no_ai:'Không nhận nhạc AI', ai_assisted_human_author_only:'Chỉ nhận khi người là tác giả chính', licensed_ai_tools_only:'Chỉ nhận công cụ AI đã được cấp phép', open:'Nhận mọi nhạc AI', unknown:'Chưa rõ' };
+const R_ = (...p) => ['rules', ...p];
+const GROUPS = [
+  { id:'term', name:'Thời hạn bảo hộ', items:[
+    ['Nhạc và lời được bảo hộ đến hết ngày 31/12 của năm thứ {0} sau năm tác giả cuối cùng mất.', [R_('composition_term_years_after_death')]],
+    ['Bản ghi âm được bảo hộ đến hết ngày 31/12 của năm thứ {0} sau năm phát hành lần đầu.', [R_('recording_term_years_after_publication')]],
+    ['Tác phẩm khuyết danh được bảo hộ {0} năm kể từ lần công bố đầu tiên (lưu để tham khảo, chưa dùng khi chấm).', [R_('unknown_author_term_years')]],
+    ['{0} Coi dân ca / nhạc truyền thống không rõ tác giả là đã hết bảo hộ.', [R_('folk_without_known_author_is_public')]],
+  ]},
+  { id:'calc', name:'Cách tính điểm', items:[
+    ['Mức phát hiện chỉ khuếch đại rủi ro: điểm vi phạm nhân với ({0} + {1} × mức phát hiện / 100).', [R_('weights','detect_base'), R_('weights','detect_amp')]],
+    ['Thiếu dữ liệu cộng thêm tối đa {0} điểm (khi độ tin cậy bằng 0).', [R_('weights','uncertainty_max_penalty')]],
+    ['Bật kiếm tiền cộng {0} điểm cách dùng; mục đích thương mại cộng {1} điểm.', [R_('monetized_bonus'), R_('commercial_bonus')]],
+    ['Trích đoạn bình luận dài hơn {0} giây cộng thêm {1} điểm cách dùng.', [R_('commentary_long_excerpt_seconds'), R_('commentary_long_excerpt_bonus')]],
+    ['Có giấy phép đúng phạm vi và có bằng chứng: {0} điểm. Chỉ tự khai: {1} điểm.', [R_('license_score','evidenced'), R_('license_score','self_declared')]],
+    ['Mọi lớp quyền đã hết bảo hộ hoặc do bạn sở hữu: {0} điểm.', [R_('public_or_owned_score')]],
+    ['Nền tảng không quét tự động: rủi ro nền tảng nhân {0}. Không thương mại, không kiếm tiền: rủi ro pháp lý nhân {1} (trừ nhạc nền kinh doanh, phát hành thương mại, quảng cáo, nhạc ngoại lời Việt).', [R_('split','no_auto_detection_factor'), R_('split','non_commercial_legal_factor')]],
+    ['Phân mức: Thấp từ 0 đến {0}, Trung bình đến {1}, Cao đến {2}, trên đó là Rất cao.', [R_('levels','low'), R_('levels','medium'), R_('levels','high')]],
+  ]},
+  { id:'rights', name:'Điểm tình trạng quyền', lead:'Mỗi lớp quyền được chấm theo tình trạng; lấy lớp cao nhất.', items: () => Object.keys(CFG.rules.rights_scores).map(k => [(RS[k] || k) + ': {0} điểm', [R_('rights_scores', k)]]) },
+  { id:'usage', name:'Điểm cách dùng', lead:'Điểm gốc của từng cách dùng, trước khi cộng kiếm tiền / thương mại (tối đa 100).', items: () => Object.keys(CFG.rules.usage_scores).map(k => [(E.USAGE_LABELS[k] || k) + ': {0} điểm', [R_('usage_scores', k)]]) },
+  { id:'detect', name:'Khả năng bị phát hiện', lead:'Lấy điều kiện cao nhất khớp với bài và nơi dùng.', items: () => Object.keys(CFG.rules.detect_scores).map(k => [(DS[k] || k) + ': {0} điểm', [R_('detect_scores', k)]]) },
+  { id:'over', name:'Luật cứng', lead:'Áp dụng sau cùng, đặt điểm tối thiểu (hoặc tối đa) bất kể công thức.', items:[
+    ['Cách dùng từ {0} điểm và quyền từ {1} điểm (vi phạm hiển nhiên): tối thiểu {2}.', [R_('overrides','obvious_infringement','min_usage'), R_('overrides','obvious_infringement','min_rights'), R_('overrides','obvious_infringement','floor')]],
+    ['Bản phái sinh chưa được phép mà dùng thương mại / kiếm tiền: tối thiểu {0}.', [R_('overrides','unauthorized_derivative_commercial')]],
+    ['Nhạc AI dùng thương mại trái điều khoản công cụ: tối thiểu {0}.', [R_('overrides','ai_terms_violation_commercial')]],
+    ['Gửi phát hành tới hãng đang kiện công cụ AI đã dùng: tối thiểu {0}.', [R_('overrides','destination_litigating_ai_tool')]],
+    ['Hãng đòi cam kết sở hữu quyền mà bài AI chỉ do prompt tạo ra: tối thiểu {0}.', [R_('overrides','ownership_warranty_prompt_only')]],
+    ['Độ tin cậy dữ liệu dưới {0}: tối thiểu {1}.', [R_('overrides','low_confidence','below'), R_('overrides','low_confidence','floor')]],
+    ['Nghe cá nhân: tối đa {0}.', [R_('overrides','personal_listening_max')]],
+  ]},
+  { id:'plat', name:'Nền tảng', lead:'Nền tảng có quét tự động thì rủi ro bị claim được tính đủ.', items: () => keys(CFG.platforms).map(k => [`${CFG.platforms[k].name}: {0} có quét tự động · thường xử lý: ${ACT[CFG.platforms[k].typical_action] || CFG.platforms[k].typical_action}`, [['platforms', k, 'auto_detection']]]) },
+  { id:'ai', name:'Công cụ AI', lead:'Điều khoản thay đổi nhanh: kiểm tra lại trang điều khoản chính thức trước khi cập nhật.', items: () => keys(CFG.ai_tools).flatMap(k => { const t = CFG.ai_tools[k], p = (...x) => ['ai_tools', k, ...x];
+    return [[`<b>${esc(t.name)}</b> · kiểm tra ngày ${esc(t.terms_checked_on)}${t.source_note ? ' · ' + esc(t.source_note) : ''}`, []],
+      ['{0} Gói miễn phí được dùng thương mại', [p('free_plan','commercial_use')]],
+      ['{0} Gói trả phí được dùng thương mại', [p('paid_plan','commercial_use')]],
+      ['{0} Chỉ bài tải về khi đang trả phí mới có quyền thương mại', [p('paid_plan','requires_download_on_paid_plan')]],
+      ['{0} Nâng cấp sau có hiệu lực hồi tố cho bài cũ (tham khảo, dùng trong phần giải thích)', [p('retroactive_license_on_upgrade')]],
+      ['{0} Công cụ khẳng định người dùng sở hữu quyền tác giả (tham khảo)', [p('paid_plan','user_owns_copyright_claimed')]],
+      ['Đang bị kiện bởi (tham khảo): {0}', [p('tool_in_litigation_with')]]]; }) },
+  { id:'dest', name:'Hãng / nhà phân phối', lead:'Dữ liệu mẫu. Thay bằng hồ sơ thật của hãng bạn định gửi.', items: () => keys(CFG.destinations).flatMap(k => { const d = CFG.destinations[k], p = (...x) => ['destinations', k, ...x];
+    return [[`<b>${esc(d.name)}</b> · kiểm tra ngày ${esc(d.checked_on)}`, []],
+      ['Chính sách nhạc AI (tham khảo): {0}', [p('ai_policy')], AIP],
+      ['Đang kiện công cụ AI: {0}', [p('in_litigation_with_ai_tools')]],
+      ['{0} Đòi cam kết sở hữu toàn bộ quyền', [p('requires_ownership_warranty')]],
+      ['{0} Đòi khai báo việc dùng AI', [p('requires_ai_disclosure')]]]; }) },
+];
+const getP = p => p.reduce((o, k) => o == null ? o : o[k], CFG);
+const setP = (p, v) => { const o = p.slice(0, -1).reduce((a, k) => a[k], CFG); o[p[p.length - 1]] = v; };
+let gcur = 'term';
+function ctl(p, opts){
+  const v = getP(p), d = esc(JSON.stringify(p));
+  if (typeof v === 'boolean') return `<input type="checkbox" data-p="${d}"${v ? ' checked' : ''} aria-label="Bật / tắt">`;
+  if (typeof v === 'number') return `<input class="num" type="number" step="any" value="${v}" data-p="${d}" aria-label="Giá trị">`;
+  if (Array.isArray(v)) return `<input class="txt" value="${esc(v.join(', '))}" data-p="${d}" data-arr="1" placeholder="(không có)" aria-label="Danh sách">`;
+  if (opts) return `<select data-p="${d}">${Object.entries(opts).map(([k, l]) => `<option value="${esc(k)}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<input class="txt" value="${esc(v)}" data-p="${d}">`;
+}
+function rulesRender(){
+  $('cfgTabs').innerHTML = GROUPS.map(g => `<button type="button" class="chip${g.id === gcur ? ' on' : ''}" data-g="${g.id}">${g.name}</button>`).join('');
+  const g = GROUPS.find(x => x.id === gcur), items = typeof g.items === 'function' ? g.items() : g.items;
+  $('cfgBody').innerHTML = (g.lead ? `<p class="hint" style="margin:0 0 10px">${g.lead}</p>` : '') + items.map(([t, ps, opts]) =>
+    `<div class="rule${ps.length ? '' : ' head'}">${t.replace(/\{(\d)\}/g, (_, i) => ctl(ps[+i], opts))}</div>`).join('');
+}
+$('cfgTabs').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { gcur = b.dataset.g; rulesRender(); } });
+$('cfgBody').addEventListener('change', e => {
+  const el = e.target.closest('[data-p]'); if (!el) return;
+  const p = JSON.parse(el.dataset.p);
+  let v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? parseFloat(el.value) : el.dataset.arr ? el.value.split(',').map(s => s.trim()).filter(Boolean) : el.value;
+  if (typeof v === 'number' && isNaN(v)) { el.value = getP(p); return; }
+  setP(p, v); fillSelects(); refresh(); $('cfgMsg').textContent = 'Đã chấm lại toàn trang theo luật mới.';
+});
+$('resetCfg').onclick = () => { CFG = clone(DEFAULT_CFG); fillSelects(); rulesRender(); refresh(); $('cfgMsg').textContent = 'Đã khôi phục luật mặc định.'; };
+
+/* Dashboard */
+const LV = [['green','Thấp'],['yellow','Trung bình'],['orange','Cao'],['red','Rất cao']];
+const MODE_NAMES = () => [...$('mode').options].map(o => [o.value, o.textContent]);
+const MODE_PH = { tt_personal:'gắn sound trong TikTok bằng tài khoản cá nhân', tt_business:'dùng cho TikTok doanh nghiệp / quảng cáo', yt_bg:'tải về làm nhạc nền YouTube có kiếm tiền', fb_shop:'làm nhạc nền Reels bán hàng' };
+const ph = k => MODE_PH[k] || k;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const tname = x => /original sound|som original|sonido original/i.test(x.title) ? x.title + ' · ' + x.artist : x.title;
+let HIST = []; try { HIST = JSON.parse(localStorage.getItem('dudua_hist') || '[]'); } catch {}
+function logCheck(t, u, r){
+  const e = { at: Date.now(), title: t.title || '(chưa đặt tên)', use: E.USAGE_LABELS[u.usage_type] + ' · ' + PN(u.platform), score: r.scores.final, color: r.color, label: r.label };
+  if (HIST[0] && HIST[0].title === e.title && HIST[0].use === e.use && e.at - HIST[0].at < 120000) HIST[0] = e; else HIST.unshift(e);
+  HIST = HIST.slice(0, 30); try { localStorage.setItem('dudua_hist', JSON.stringify(HIST)); } catch {}
+  histRender();
+}
+function histRender(){
+  $('dHist').innerHTML = HIST.length ? HIST.slice(0, 10).map(h => `<li><div><b>${esc(h.title)}</b><br><small>${esc(h.use)} · ${new Date(h.at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</small></div><span class="badge b-${h.color}" style="align-self:center">${h.score} · ${esc(cap(h.label.replace('Rủi ro ','')))}</span></li>`).join('')
+    : '<li style="display:block"><small>Chưa có lượt kiểm tra nào. Kiểm tra một bài ở ô phía trên hoặc bấm vào một ô trong bảng điểm.</small></li>';
+}
+function dashRender(){
+  const modes = MODE_NAMES();
+  const grid = TREND.map(tr => modes.map(([k]) => E.check(tr.track, fullU(MODES[k](tr)), CFG, YEAR)));
+  const cnt = mi => { const c = {green:0,yellow:0,orange:0,red:0}; grid.forEach(row => c[row[mi].color]++); return c; };
+  const hi = mi => { const c = cnt(mi); return c.orange + c.red; };
+  const n = TREND.length, cur = modes.findIndex(([k]) => k === $('mode').value);
+  const his = modes.map((m, i) => hi(i)); const worst = his.indexOf(Math.max(...his)), best = his.indexOf(Math.min(...his));
+  $('dTitle').textContent = `${his[worst]}/${n} bài trend rủi ro cao khi ${ph(modes[worst][0])}, chỉ ${his[best]}/${n} khi ${ph(modes[best][0])}`;
+  $('dLead').textContent = 'Tổng hợp từ 20 bài trend TikTok và bộ luật đang dùng. Sửa luật ở mục Luật chấm thì các con số dưới đây đổi theo ngay.';
+  const avg = Math.round(grid.reduce((s, row) => s + row[cur].scores.final, 0) / n);
+  const songs = TREND.filter(x => x.type === 'song').length;
+  let pass = 0; window.TEST_CASES.forEach(([, , tt, uu, ok]) => { try { pass += !!ok(E.check(tt, uu, CFG, 2026), E, CFG); } catch {} });
+  $('dKpi').innerHTML = [
+    ['Bài trend đang theo dõi', n, `${songs} bài hát · ${n - songs} âm thanh gốc`],
+    ['Rủi ro cao trở lên', `${his[cur]}/${n}`, 'khi ' + ph(modes[cur][0])],
+    ['Điểm rủi ro trung bình', avg, 'cùng cách dùng, thang 0 đến 100'],
+    ['Kiểm thử bắt buộc', `${pass}/${window.TEST_CASES.length}`, pass === window.TEST_CASES.length ? 'luật hiện tại chấm đúng mọi ca' : 'có ca sai, xem mục Kiểm thử'],
+    ['Lượt kiểm tra đã lưu', HIST.length, 'trên trình duyệt này']
+  ].map(([a, b, c]) => `<div class="kpi gl"><small>${a}</small><b>${b}</b><span>${esc(c)}</span></div>`).join('');
+  $('dLg').innerHTML = LV.map(([c, l]) => `<span><i class="b-${c}"></i>${l}</span>`).join('');
+  $('dBars').innerHTML = modes.map(([, name], i) => { const c = cnt(i);
+    return `<div class="sbar"><span class="lab2">${esc(name)}</span><div class="tr2">${LV.filter(([k]) => c[k]).map(([k, l]) => `<i class="b-${k}" style="flex:${c[k]}" title="${l}: ${c[k]} bài"></i>`).join('')}</div><span class="num">${c.orange + c.red}</span></div>`; }).join('') + '<p class="hint" style="margin-top:0;text-align:right">số bên phải: bài rủi ro cao trở lên</p>';
+  const short = ['TikTok cá nhân','TikTok DN / QC','YouTube kiếm tiền','Reels bán hàng'];
+  const order = TREND.map((_, i) => i).sort((a, b) => grid[b][cur].scores.final - grid[a][cur].scores.final);
+  $('dHm').innerHTML = `<thead><tr><th>Bài</th>${modes.map((m, i) => `<th class="c" title="${esc(m[1])}">${short[i] || esc(m[1])}</th>`).join('')}</tr></thead><tbody>` +
+    order.map(i => `<tr><td class="t" title="${esc(TREND[i].title)} · ${esc(TREND[i].artist)}">${esc(tname(TREND[i]))}</td>${grid[i].map((r, j) => `<td><span class="cell b-${r.color}" role="button" tabindex="0" data-t="${i}" data-m="${modes[j][0]}" title="${esc(TREND[i].title)} · ${esc(modes[j][1])}: ${r.scores.final} điểm, ${esc(r.label)}">${r.scores.final}</span></td>`).join('')}</tr>`).join('') + '</tbody>';
+  histRender();
+}
+const hmOpen = e => { const c = e.target.closest('[data-t]'); if (!c || (e.type === 'keydown' && e.key !== 'Enter')) return; $('mode').value = c.dataset.m; $('mode').onchange(); openTrend(+c.dataset.t); };
+$('dHm').addEventListener('click', hmOpen); $('dHm').addEventListener('keydown', hmOpen);
+
+/* Dashboard thị trường nhạc AI: số liệu nghiên cứu, cập nhật tay */
+const MKT = {
+  kpi: [
+    ['Bài tải lên Deezer mỗi ngày là AI', '>50%', 'khoảng 90.000 bài/ngày, đỉnh tháng 6/2026 (Deezer)'],
+    ['Lượt nghe dành cho nhạc AI', '1–3%', '85% trong số đó bị Deezer xác định là gian lận'],
+    ['Doanh thu năm của Suno', '$300M', '2 triệu thuê bao trả phí, 02/2026'],
+    ['Định giá Suno', '$5,4 tỷ', 'sau vòng gọi vốn $400M, 06/2026'],
+    ['Bài AI được nghe nhiều nhất ở Mỹ', '19M', '"Livin\' on Borrowed Time", Breaking Rust, nửa đầu 2026 (Luminate)']
+  ],
+  share: [['Suno',68.9],['BandLab',18.65],['Moises',3.56],['Lalal.ai',2.37],['Udio',1.41]],
+  deezer: [['01/2025',10],['04/2025',18],['09/2025',28],['11/2025',34],['04/2026',44],['06/2026',50]],
+  tools: [
+    ['Suno','Dẫn đầu về chất lượng và người dùng; bản v6','Warner đã hòa giải và cấp phép (11/2025). UMG và Sony kiện lần hai (18/09/2026)','Gói miễn phí không được dùng thương mại; không có API chính thức','orange','Cao nếu phát hành qua hãng thuộc UMG / Sony'],
+    ['Udio','Đứng thứ hai, đang chuyển sang nền tảng có giấy phép','Hòa giải UMG (10/2025), Warner (11/2025); cấp phép Merlin, Kobalt. Sony kiện (07/2026)','Tạm khóa tải xuống từ 30/10/2025','yellow','Trung bình, khó dùng vì không tải được bài'],
+    ['ElevenLabs Music','Được xem là lựa chọn sạch nhất cho thương mại','Huấn luyện trên dữ liệu có phép; ký với UMG (10/09/2026)','Gói tự phục vụ không gồm phim, truyền hình, radio','green','Thấp trong phạm vi gói đã mua'],
+    ['Mureka','Lựa chọn có API phổ biến','Chưa thấy công bố thỏa thuận với hãng lớn','Bán API chính thức','yellow','Chưa rõ, cần đọc điều khoản'],
+    ['Google Lyria 3.5','Tạo nhạc qua Gemini API, khoảng $0,08 / bài 2 phút','Chưa thấy công bố thỏa thuận với hãng lớn','API trả theo bài','yellow','Chưa rõ, cần đọc điều khoản']
+  ],
+  acts: [
+    ['Breaking Rust · country','"Walk My Walk" số 1 Country Digital Song Sales 2 tuần (11/2025); bài AI được stream nhiều nhất ở Mỹ nửa đầu 2026'],
+    ['Xania Monet · R&B','Nghệ sĩ AI đầu tiên vào bảng radio của Billboard (hạng 30 Adult R&B Airplay); lời do người viết, giọng và nhạc do AI'],
+    ['IngaRose · "Celebrate Me"','Viral TikTok với hơn 300.000 video dùng sound; được cho là lên số 1 iTunes nhiều nước'],
+    ['Sienna Rose','Gây chú ý trên Spotify và TikTok đầu 2026 vì nhiều khả năng là ca sĩ AI']
+  ],
+  vn: [
+    ['"Hôn lễ của em" · ca sĩ AI Tiểu Mỹ','Ballad viral TikTok cuối 2025, giữ hạng 2 thịnh hành âm nhạc YouTube (Tiền Phong)'],
+    ['Cover nhạc Việt bằng AI','Bản rock / metal của bài quen thuộc, ví dụ "Mưa Chiều"; lan nhanh nhất trên TikTok'],
+    ['Nhạc Hoa lời Việt làm bằng Suno','Kênh TikTok dịch lời bài Hoa (ví dụ "Sứ thanh hoa") rồi dùng Suno tạo bản nhạc'],
+    ['Bản quyền','Báo chí cảnh báo ca khúc AI đặt ra bài toán bản quyền và giá trị sáng tạo của nghệ sĩ']
+  ],
+  todo: [
+    ['Cover AI hoặc Hoa lời Việt bằng AI vẫn là bản phái sinh của bài gốc.','Bài gốc còn bảo hộ thì cần phép của tác giả; DuDuaDuaz chấm từ 90 khi dùng thương mại.'],
+    ['Phát hành thương mại bài làm bằng gói miễn phí là trái điều khoản.','Hầu hết công cụ chỉ cho dùng thương mại bài tạo khi đang trả phí.'],
+    ['Đừng gửi bài Suno tới hãng hoặc nhà phân phối thuộc UMG / Sony lúc này.','Hai hãng đang kiện Suno; nhiều nơi còn đòi cam kết sở hữu toàn bộ quyền.'],
+    ['Nền tảng đang siết nhạc AI.','Deezer gắn nhãn và loại bài AI khỏi gợi ý; TIDAL không trả tiền bản quyền cho nhạc AI hoàn toàn; Spotify cho khai báo AI trong phần credit.']
+  ],
+  src: [
+    ['Deezer: nhạc AI vượt 50% bài tải lên mỗi ngày (07/2026)','https://newsroom-deezer.com/2026/07/ai-music-exceeds-50-percent-daily-uploads-deezer/'],
+    ['Deezer: 44% bài tải lên là AI (04/2026)','https://newsroom-deezer.com/2026/04/ai-generated-tracks-represent-44-of-new-uploaded-music/'],
+    ['TechCrunch về số liệu Deezer','https://techcrunch.com/2026/04/20/deezer-says-44-of-songs-uploaded-to-its-platform-daily-are-ai-generated/'],
+    ['One Little Web: thị phần lưu lượng công cụ nhạc AI (06/2026)','https://onelittleweb.com/digital-market-intelligence/ai-tools/music-generators/'],
+    ['Bytewaves: Suno, Udio và thị trường âm thanh AI 2026','https://bytewaves.news/reviews/ai-music-generation-2026-suno-udio-and-the-state-of-ai-audio/'],
+    ['Teamday: so sánh giá và quyền sử dụng các công cụ (09/2026)','https://www.teamday.ai/blog/best-ai-music-models-2026'],
+    ['SoundGen: mô hình nhạc AI, API và giấy phép','https://soundgen.ai/ai-music-models'],
+    ['Wikipedia: Breaking Rust','https://en.wikipedia.org/wiki/Breaking_Rust'],
+    ['Wikipedia: Xania Monet','https://en.wikipedia.org/wiki/Xania_Monet'],
+    ['Wikipedia: Sienna Rose','https://en.wikipedia.org/wiki/Sienna_Rose'],
+    ['Beatintel: nghệ sĩ AI trên bảng Billboard','https://www.beatintel.io/lists/ai-artists-on-billboard-charts'],
+    ['Tiền Phong: Cú sốc nhạc Việt','https://tienphong.vn/cu-soc-o-nhac-viet-post1823004.tpo'],
+    ['Tiền Phong: Nhạc Hoa lời Việt trở lại','https://tienphong.vn/nhac-hoa-loi-viet-tro-lai-post1819516.tpo'],
+    ['Báo Tuyên Quang: Ca khúc AI thách thức bản quyền','https://baotuyenquang.com.vn/van-hoa/202612/ca-khuc-ai-thach-thuc-ban-quyen-86347b6/'],
+    ['Raccoon: xu hướng cover nhạc Việt bằng AI','https://raccoon.vn/chi-tiet-tin-tuc/xu-huong-nhac-viet-cover-lai-bang-ai-hien-nay-293']
+  ]
+};
+function marketRender(){
+  $('mKpi').innerHTML = MKT.kpi.map(([a,b,c]) => `<div class="kpi gl"><small>${esc(a)}</small><b>${esc(b)}</b><span>${esc(c)}</span></div>`).join('');
+  const mx = Math.max(...MKT.share.map(x => x[1]));
+  $('mShare').innerHTML = MKT.share.map(([n,v], i) => `<div class="hb${i===0?' hi':''}" title="${esc(n)}: ${v}%"><span>${esc(n)}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><span class="num">${String(v).replace('.',',')}%</span></div>`).join('');
+  $('mDeezer').innerHTML = MKT.deezer.map(([d,v], i, a) => `<div class="c${i===a.length-1?' last':''}" title="${d}: ${i===a.length-1?'trên ':''}${v}%"><b>${i===a.length-1?'>':''}${v}%</b><i style="height:${v/60*100}%"></i><span>${d}</span></div>`).join('');
+  $('mDeezer').parentElement.classList.add('cols-wrap');
+  $('mTools').innerHTML = '<thead><tr><th>Công cụ</th><th>Vị thế</th><th>Quan hệ với hãng đĩa</th><th>Lưu ý sử dụng</th><th>Rủi ro khi dùng thương mại</th></tr></thead><tbody>' +
+    MKT.tools.map(([n,pos,lab,note,c,risk]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(pos)}</td><td>${esc(lab)}</td><td>${esc(note)}</td><td><span class="badge b-${c}">${esc(risk)}</span></td></tr>`).join('') + '</tbody>';
+  const li = a => a.map(([h,d]) => `<li style="display:block"><b>${esc(h)}</b><br><small>${esc(d)}</small></li>`).join('');
+  $('mActs').innerHTML = li(MKT.acts); $('mVN').innerHTML = li(MKT.vn);
+  $('mDo').innerHTML = MKT.todo.map(([h,d]) => `<li><b>${esc(h)}</b> ${esc(d)}</li>`).join('');
+  $('mSrc').innerHTML = MKT.src.map(([n,u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('') + '<li>Các mốc Deezer năm 2025 lấy từ các thông cáo trước của Deezer.</li>';
+}
+marketRender();
+
+/* Soi file nhạc AI */
+function aiDetectInit(){
+  const drop = $('dDrop'), inp = $('dFile');
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); }));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('on'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) runDetect(e.dataTransfer.files[0]); });
+  inp.onchange = () => { if (inp.files[0]) runDetect(inp.files[0]); };
+  $('dUse').onclick = () => { setAI(true); toggle($('adv'), 'dAdv', true); ctxLine(); document.getElementById('top').scrollIntoView({ behavior: 'smooth' }); $('q').focus(); };
+}
+async function runDetect(file){
+  const res = $('dRes'); res.hidden = false; $('dUse').hidden = true;
+  $('dP').textContent = '…'; $('dVerdict').textContent = 'Đang đọc file ' + file.name; $('dNote').textContent = ''; $('dBar').style.width = '0';
+  try {
+    const buf = await file.arrayBuffer();
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+    const audio = await ac.decodeAudioData(buf); ac.close && ac.close();
+    const sec = Math.min(audio.duration, 300), oc = new OfflineAudioContext(1, Math.ceil(sec * AiDetect.SR), AiDetect.SR);
+    const src = oc.createBufferSource(); src.buffer = audio; src.connect(oc.destination); src.start(0, 0, sec);
+    $('dVerdict').textContent = 'Đang phân tích…'; await new Promise(r => setTimeout(r, 30));
+    const x = (await oc.startRendering()).getChannelData(0);
+    if (sec < 5) throw new Error('short');
+    const fp = AiDetect.fakeprint(x), p = AiDetect.predict(fp), pct = Math.round(p * 100);
+    const lvl = p >= 0.8 ? ['red','Rất có thể do AI tạo'] : p >= 0.5 ? ['orange','Có thể do AI tạo'] : p >= 0.2 ? ['yellow','Chưa rõ, nghiêng về nhạc thật'] : ['green','Không thấy dấu hiệu AI'];
+    $('dP').textContent = pct + '%'; $('dVerdict').textContent = lvl[1]; $('dBar').style.width = Math.max(pct, 2) + '%'; $('dBar').style.background = COL[lvl[0]];
+    $('dNote').textContent = `${file.name} · đã phân tích ${Math.round(sec)} giây. Xác suất AI theo model; ngưỡng 50%.`;
+    $('dUse').hidden = p < 0.5; if (p >= 0.5 && !$('q').value) $('q').value = file.name.replace(/\.[^.]+$/, '');
+    drawFp(fp);
+  } catch (e) {
+    $('dP').textContent = '–'; $('dVerdict').textContent = e.message === 'short' ? 'File quá ngắn, cần ít nhất 5 giây' : 'Trình duyệt không đọc được file này, thử mp3 hoặc wav';
+  }
+}
+function drawFp(fp){
+  const c = $('dFp'), g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '20px sans-serif';
+  const n = fp.length, cols = W, per = n / cols;
+  g.fillStyle = '#b7a8ff';
+  for (let i = 0; i < cols; i++) { let m = 0; for (let j = Math.floor(i * per); j < Math.floor((i + 1) * per); j++) m = Math.max(m, fp[j]); const h = m * (H - 26); g.fillRect(i, H - 22 - h, 1, h); }
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.font = '16px "Be Vietnam Pro",sans-serif';
+  [[1000,'1 kHz'],[4000,'4 kHz'],[8000,'8 kHz']].forEach(([f, l]) => { const x = (f - 1000) / 7000 * W; g.textAlign = f === 1000 ? 'left' : f === 8000 ? 'right' : 'center'; g.fillText(l, x, H - 4); });
+}
+AiDetect.load(AIW, AIB); aiDetectInit();
+
+/* Hai tab: trang soát bản quyền và trang nghiên cứu thị trường */
+function setView(){
+  const m = location.hash === '#market'; document.body.classList.toggle('vm', m);
+  const b = $('viewBtn'); b.textContent = m ? '← Soát bản quyền' : 'Thị trường nhạc AI'; b.href = m ? '#top' : '#market';
+  document.querySelectorAll('nav .links a').forEach(a => a.classList.toggle('cur', m ? a.hash === '#market' : false));
+  if (m) window.scrollTo(0, 0); else { const el = location.hash && document.querySelector(location.hash); if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'instant' })); }
+}
+window.addEventListener('hashchange', setView); setView();
+
+/* Dự báo lượt xem / lượt dùng sound */
+const FC_META = { // thể loại & nguồn gốc theo tiêu đề / nghệ sĩ (nhận định của DuDuaDuaz)
+  'boom clap':['Pop (sped up)','human'], "Shotta's":['Chưa rõ','unknown'], 'Chopin Nocturne No. 2 Piano Mono':['Cổ điển / piano','human'],
+  'Coming Up Roses':['Pop','human'], 'Flower In A Hurricane (GTA VI Original Score)':['Nhạc game / phim','human'], 'QKThr':['Electronic / ambient','human'],
+  'Piano famous song Chopin Deep deep clear beauty':['Cổ điển / piano','human'], 'Paper Moon Static':['Chưa rõ','unknown'],
+  'Saxophones getting louder - Sped Up':['Sped up / jazz','unknown'], 'Music All Over Her Body':['Pop / indie','human']
+};
+const FC_EXTRA = [ // 2 sound từ bộ lọc "nhạc AI" của vidIQ: được dùng nhiều trong video AI, bản thân bài chưa xác nhận là AI
+  { title:'não sabe se é', artist:'Lywie & Mc Jhey', type:'song', vpd:143, vph:345800, gr:1.9, genre:'Funk Brazil', origin:'unknown', aiUse:17 },
+  { title:'original sound', artist:'mk Marwan', type:'original', vpd:45, vph:170500, gr:0.7, genre:'Pop Ethiopia', origin:'unknown', aiUse:15 }
+];
+const ORIGIN = { ai:'Nhạc AI', maybe:'Có thể là AI', human:'Người sáng tác / biểu diễn', unknown:'Chưa rõ nguồn gốc' };
+const SCEN = { low:0.94, base:0.97, high:0.99 };
+const numV = v => typeof v === 'number' ? v : parseFloat(v) * (/M/i.test(v) ? 1e6 : /K/i.test(v) ? 1e3 : 1);
+const fmtN = n => n >= 1e9 ? (n/1e9).toFixed(1).replace('.',',') + ' tỷ' : n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace('.',',') + ' tr' : n >= 1e3 ? Math.round(n/1e3) + ' nghìn' : String(Math.round(n));
+let FC_ALL = false, FC_USER = []; try { FC_USER = JSON.parse(localStorage.getItem('dudua_fc') || '[]'); } catch {}
+function project(daily, gr, fade, days){ // tổng cộng dồn sau `days` ngày
+  const r0 = Math.log(Math.max(gr, 0.05)) / 14, rf = Math.log(fade); let v = daily, sum = 0;
+  for (let d = 1; d <= days; d++) { const r = rf + (r0 - rf) * Math.pow(0.5, d / 7); v *= Math.exp(r); sum += v; }
+  return sum;
+}
+function fcRows(){
+  const base = TREND.map(x => { const m = FC_META[x.title] || (x.type === 'original' ? [/sonido|glck/.test(x.title + x.artist) ? (x.artist === 'danifaxx' ? 'Latin (cắt từ bài khác)' : 'Rap (cắt từ bài khác)') : 'Âm thanh gốc', 'unknown'] : ['Chưa rõ','unknown']);
+    return { title:x.title, artist:x.artist, type:x.type, vpd:x.vpd, vph:numV(x.vph), gr:x.gr, genre:m[0], origin:m[1], src:'vidIQ' }; });
+  return base.concat(FC_EXTRA.map(x => ({ ...x, src:'vidIQ · lọc nhạc AI' })), FC_USER.map((x, k) => ({ ...x, src:'Bạn nhập', k })));
+}
+function fcRender(){
+  const fade = SCEN[$('fcScen').value], grp = $('fcGroup').value, of = $('fcOrigin').value;
+  let rows = fcRows().map(r => { const dv = r.vph * 24;
+    return { ...r, v7:project(dv, r.gr, fade, 7), v30:project(dv, r.gr, fade, 30), u30:project(r.vpd, r.gr, fade, 30),
+      trend: r.gr >= 1.15 ? 'Đang lên' : r.gr <= 0.9 ? 'Đang giảm' : 'Đi ngang' }; });
+  const osel = $('fcOrigin'); if (osel.options.length === 1) Object.entries(ORIGIN).forEach(([k, v]) => osel.add(new Option(v, k)));
+  if (of) rows = rows.filter(r => r.origin === of);
+  const key = r => grp === 'origin' ? ORIGIN[r.origin] : grp === 'genre' ? r.genre : grp === 'type' ? (r.type === 'song' ? 'Bài hát' : 'Âm thanh gốc') : r.trend;
+  const g = {}; rows.forEach(r => { const k = key(r); g[k] = g[k] || { v:0, n:0 }; g[k].v += r.v30; g[k].n++; });
+  const gs = Object.entries(g).sort((a, b) => b[1].v - a[1].v), mx = Math.max(1, ...gs.map(x => x[1].v));
+  const bar = (lab, v, sub, mx) => `<div class="hb" style="grid-template-columns:150px 1fr 70px" title="${esc(lab)}: ${fmtN(v)} lượt xem${sub ? ' · ' + sub : ''}"><span style="line-height:1.25">${esc(lab)}${sub ? `<br><small style="color:var(--dim)">${sub}</small>` : ''}</span><div class="bar"><i style="width:${v / mx * 100}%"></i></div><span class="num">${fmtN(v)}</span></div>`;
+  $('fcSum').innerHTML = gs.length ? gs.map(([k, x]) => bar(k, x.v, x.n + ' bài', mx)).join('') : '<p class="hint">Không có bài nào trong nhóm này.</p>';
+  const top = [...rows].sort((a, b) => b.v30 - a.v30).slice(0, 6), mt = Math.max(1, ...top.map(r => r.v30));
+  $('fcTop').innerHTML = top.map(r => bar(r.title === 'original sound' || /original/.test(r.title) ? r.title + ' · ' + r.artist : r.title, r.v30, esc(r.genre), mt)).join('');
+  const lo = s => project(1, 1, SCEN.low, s), hi = s => project(1, 1, SCEN.high, s);
+  $('fcTable').innerHTML = '<thead><tr><th>Bài</th><th>Nguồn gốc</th><th>Thể loại</th><th>Xu hướng 14 ngày</th><th class="n">Video mới / ngày</th><th class="n">Xem 7 ngày</th><th class="n">Xem 30 ngày (thấp – cao)</th><th class="n">Video mới 30 ngày</th><th></th></tr></thead><tbody>' +
+    [...rows].sort((a, b) => b.v30 - a.v30).slice(0, FC_ALL ? 999 : 10).map(r => { const dv = r.vph * 24, l = project(dv, r.gr, SCEN.low, 30), h = project(dv, r.gr, SCEN.high, 30);
+      const cls = r.trend === 'Đang lên' ? 'up' : r.trend === 'Đang giảm' ? 'down' : 'flat';
+      return `<tr><td><b>${esc(r.title)}</b><small>${esc(r.artist)} · ${esc(r.src)}${r.aiUse ? ` · ${r.aiUse}% video dùng là nội dung AI` : ''}</small></td>
+      <td><span class="tg ${r.origin}">${ORIGIN[r.origin]}</span></td><td>${esc(r.genre)}<small>${r.type === 'song' ? 'bài hát' : 'âm thanh gốc'}</small></td>
+      <td class="${cls}" style="white-space:nowrap">${r.trend} ×${String(r.gr).replace('.',',')}</td><td class="n">${fmtN(r.vpd)}</td><td class="n">${fmtN(r.v7)}</td>
+      <td class="n"><b>${fmtN(r.v30)}</b><small>${fmtN(l)} – ${fmtN(h)}</small></td><td class="n">${fmtN(r.u30)}</td>
+      <td>${r.k !== undefined ? `<button class="del" type="button" data-k="${r.k}" aria-label="Xóa bài này">×</button>` : ''}</td></tr>`; }).join('') + '</tbody>';
+  $('fcMore').hidden = rows.length <= 10; $('fcMore').textContent = FC_ALL ? 'Thu gọn, chỉ hiện 10 bài' : `Xem tất cả ${rows.length} bài`;
+  $('fcRef').innerHTML = [
+    ['"Livin\' on Borrowed Time" · Breaking Rust · country', '19 triệu lượt stream audio ở Mỹ trong nửa đầu 2026 (Luminate), khoảng 3,2 triệu / tháng. Giữ nhịp này thì cả năm 2026 vào khoảng 38 triệu.'],
+    ['"Celebrate Me" · IngaRose', 'Hơn 300.000 video TikTok dùng sound; được cho là lên số 1 iTunes nhiều nước.'],
+    ['"Hôn lễ của em" · ca sĩ AI Tiểu Mỹ · ballad', 'Hạng 2 thịnh hành âm nhạc YouTube Việt Nam cuối 2025 (Tiền Phong). Chưa có số lượt xem công khai đáng tin để dự báo.']
+  ].map(([h, d]) => `<li style="display:block"><b>${esc(h)}</b><br><small>${esc(d)}</small></li>`).join('');
+}
+$('fcMore').onclick = () => { FC_ALL = !FC_ALL; fcRender(); };
+['fcGroup','fcOrigin','fcScen'].forEach(id => $(id).onchange = fcRender);
+$('fcTable').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; FC_USER.splice(+b.dataset.k, 1); try { localStorage.setItem('dudua_fc', JSON.stringify(FC_USER)); } catch {} fcRender(); });
+$('faAdd').onclick = () => {
+  const title = $('faTitle').value.trim(), vpd = +$('faVpd').value, vph = +$('faVph').value, gr = +$('faGr').value || 1;
+  if (!title || !(vph > 0)) { $('faMsg').textContent = 'Cần ít nhất tên bài và lượt xem / giờ.'; return; }
+  FC_USER.push({ title, artist:$('faArtist').value.trim() || 'chưa rõ', type:'song', vpd:vpd || 0, vph, gr, genre:$('faGenre').value.trim() || 'Chưa rõ', origin:$('faOrigin').value });
+  try { localStorage.setItem('dudua_fc', JSON.stringify(FC_USER)); } catch {}
+  $('faMsg').textContent = 'Đã thêm "' + title + '".'; ['faTitle','faArtist','faVpd','faVph','faGenre'].forEach(i => $(i).value = ''); $('faGr').value = 1; fcRender();
+};
+fcRender();
+function refresh(){ flowRender(); trendList(); floaters(); runTests(); dashRender(); live(); }
+
+/* Chữ gõ */
+const PH = ['đăng TikTok','bật kiếm tiền YouTube','phát ở quán cà phê','phát hành nhạc AI','chạy quảng cáo'];
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let w = 0, ch = PH[0].length, del = true;
+  setInterval(() => { if (del) { ch--; if (ch <= 0) { del = false; w = (w+1) % PH.length; } } else { ch++; if (ch >= PH[w].length + 6) del = true; }
+    $('typed').textContent = PH[w].slice(0, Math.max(0, Math.min(ch, PH[w].length))); }, 85);
+}
+
+window.DUDUA = { TREND, MODES, fullU, cfg: () => CFG, groups: () => GROUPS.map(g => ({ name: g.name, items: typeof g.items === 'function' ? g.items() : g.items })) };
+fillSelects(); chips(); fillUsage(fullU({ usage_type:'background_in_video', platform:'tiktok', license:noLic })); rulesRender(); refresh();
+requestAnimationFrame(() => go(6, true));
+}
+</script>
+</body>
+</html>

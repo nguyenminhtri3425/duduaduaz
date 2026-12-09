@@ -1,0 +1,11 @@
+{
+  "youtube":       { "name": "YouTube",   "auto_detection": true,  "typical_action": "claim_or_block" },
+  "tiktok":        { "name": "TikTok",    "auto_detection": true,  "typical_action": "mute_or_remove" },
+  "facebook":      { "name": "Facebook",  "auto_detection": true,  "typical_action": "mute_or_block" },
+  "instagram":     { "name": "Instagram", "auto_detection": true,  "typical_action": "mute_or_block" },
+  "streaming_dsp": { "name": "Nền tảng streaming (phát hành qua nhà phân phối)", "auto_detection": true, "typical_action": "reject_or_takedown" },
+  "offline_store": { "name": "Cửa hàng / quán", "auto_detection": false, "typical_action": "cmo_inspection" },
+  "event":         { "name": "Sự kiện",   "auto_detection": false, "typical_action": "cmo_inspection" },
+  "website":       { "name": "Website",   "auto_detection": false, "typical_action": "takedown_notice" },
+  "other":         { "name": "Khác",      "auto_detection": false, "typical_action": "takedown_notice" }
+}

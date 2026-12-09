@@ -1,0 +1,22 @@
+{
+  "_note": "Hồ sơ điều khoản công cụ AI tạo nhạc. Kiểm tra lại trang Terms chính thức trước mỗi lần cập nhật.",
+  "suno": {
+    "name": "Suno",
+    "terms_checked_on": "2026-12-09",
+    "source_note": "Theo đặc tả DuDuaDuaz v2 (12/2026); cần đối chiếu lại Terms chính thức.",
+    "free_plan": { "commercial_use": false, "owner_of_output": "platform" },
+    "paid_plan": { "commercial_use": true, "requires_download_on_paid_plan": true, "user_owns_copyright_claimed": false, "since": "2026-09-03" },
+    "retroactive_license_on_upgrade": false,
+    "tool_in_litigation_with": [],
+    "licensed_partners": []
+  },
+  "tool_x": {
+    "name": "Công cụ X (ví dụ)",
+    "terms_checked_on": "2026-12-09",
+    "free_plan": { "commercial_use": false, "owner_of_output": "platform" },
+    "paid_plan": { "commercial_use": true, "requires_download_on_paid_plan": true, "user_owns_copyright_claimed": false },
+    "retroactive_license_on_upgrade": false,
+    "tool_in_litigation_with": ["label_a", "label_b"],
+    "licensed_partners": ["label_c"]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "_note": "Phân hạng hãng để tự điền label_tier. Bổ sung qua trang admin.",
+  "major": ["Universal Music Group", "Sony Music Entertainment", "Warner Music Group"],
+  "regional_big": [],
+  "indie": []
+}
