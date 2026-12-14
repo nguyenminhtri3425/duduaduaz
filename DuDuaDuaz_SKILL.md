@@ -1,4 +1,4 @@
-# DuDuaDuaz · Bảng tổng quan mô hình và nguồn tham khảo
+# DuDuaDuaz_SKILL · Bảng tổng quan mô hình và nguồn tham khảo
 
 Liệt kê mọi thứ DuDuaDuaz vay mượn hoặc tham khảo: mô hình, mã nguồn, dữ liệu, căn cứ pháp lý, tin thị trường và hạ tầng. Mỗi dòng ghi lấy từ nền tảng nào, dùng vào phần nào của trang, giấy phép và độ tin cậy.
 

@@ -38,3 +38,4 @@ Có ca nào không đạt thì dừng, không publish, báo lại.
 - Giữ thang chữ đang dùng (12/14/16/18/22, tiêu đề co giãn, chữ thân 16px, cách dòng 1.6).
 - vidIQ tốn 5 credit mỗi lần gọi; xem `vidiq_balance` trước.
 - Tác vụ hằng tuần chạy 8:17 sáng thứ Hai (giờ Việt Nam) theo `docs/cap-nhat-hang-tuan.md`; tránh sửa dự án đúng lúc đó.
+- Thêm hoặc bỏ mô hình, mã nguồn, nguồn dữ liệu hay nguồn tin (kể cả `MKT.src`) thì cập nhật `DuDuaDuaz_SKILL.md` cùng lúc.
